@@ -25,9 +25,21 @@ function applyTheme(theme) {
 
 applyTheme(preferredTheme());
 
+/* 切換主題時短暫開啟顏色過渡（只在 html 加 class，不寫 inline style，符合嚴格 CSP） */
+let themeFadeTimer = 0;
+
+function fadeTheme() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.documentElement;
+  root.classList.add("theme-fade");
+  clearTimeout(themeFadeTimer);
+  themeFadeTimer = setTimeout(() => root.classList.remove("theme-fade"), 320);
+}
+
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem(THEME_KEY, next);
+  fadeTheme();
   applyTheme(next);
 });
 
@@ -103,6 +115,110 @@ if (new URLSearchParams(location.search).get("debug") === "1") {
   };
   paint();
   addEventListener("resize", paint);
+}
+
+/* ── 動態：捲動進場、數字計數、頂欄陰影 ───────────────── */
+
+const REVEAL_GROUPS = [
+  [".section-head", 0],
+  [".cols .col", 90],
+  [".section-pad > .plate-panel", 60],
+  [".readonly", 50],
+  [".checks li", 55],
+  [".install .card", 90],
+  [".limits p", 50],
+  ["footer .footer__inner", 60],
+];
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function initReveal() {
+  const targets = [];
+  for (const [selector, step] of REVEAL_GROUPS) {
+    document.querySelectorAll(selector).forEach((el, index) => {
+      el.setAttribute("data-reveal", "");
+      el.style.setProperty("--reveal-delay", `${Math.min(index, 5) * step}ms`);
+      targets.push(el);
+    });
+  }
+  if (!targets.length) return;
+  /* 進場完成後移除標記，否則 [data-reveal].is-visible 的 transform 會蓋掉 hover 效果 */
+  const reveal = (el) => {
+    el.classList.add("is-visible");
+    const delay = parseFloat(el.style.getPropertyValue("--reveal-delay")) || 0;
+    setTimeout(() => {
+      el.removeAttribute("data-reveal");
+      el.classList.remove("is-visible");
+    }, delay + 700);
+  };
+  if (reducedMotion() || !("IntersectionObserver" in window)) {
+    targets.forEach(reveal);
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -4% 0px", threshold: 0.08 },
+  );
+  targets.forEach((el) => observer.observe(el));
+}
+
+/* 示範面板的大數字：捲到可見時由 0 數上去 */
+function initCounts() {
+  const nodes = document.querySelectorAll("[data-count]");
+  if (!nodes.length || reducedMotion() || !("IntersectionObserver" in window)) return;
+
+  const run = (el) => {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target)) return;
+    const duration = 1100;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        run(entry.target);
+        observer.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.5 },
+  );
+  nodes.forEach((el) => observer.observe(el));
+}
+
+/* 頂欄捲動後加深陰影 */
+function initTopbar() {
+  const topbar = document.querySelector(".topbar");
+  if (!topbar) return;
+  const sync = () => topbar.classList.toggle("is-scrolled", scrollY > 6);
+  sync();
+  addEventListener("scroll", sync, { passive: true });
+}
+
+try {
+  document.documentElement.classList.add("js");
+  initReveal();
+  initTopbar();
+  initCounts();
+} catch {
+  /* 動畫是加分項：失敗就維持全部可見，不留白畫面 */
+  document.documentElement.classList.remove("js");
 }
 
 loadLatest();
