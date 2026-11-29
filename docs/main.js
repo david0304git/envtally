@@ -40,7 +40,7 @@ window
 
 /* ── 最新版本與下載連結 ───────────────────────────────── */
 
-const RELEASES = `https://github.com/${REPO}/releases`;
+const RELEASES = `https://api.github.com/repos/${REPO}/releases/latest`;
 
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -57,7 +57,7 @@ function pickAsset(assets, patterns) {
 
 async function loadLatest() {
   try {
-    const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+    const response = await fetch(RELEASES, {
       headers: { Accept: "application/vnd.github+json" },
     });
     if (!response.ok) return;
@@ -91,8 +91,7 @@ async function loadLatest() {
 
     setText("install-version", `目前版本 ${tag} · ${assets.length} 個檔案`);
   } catch {
-    /* 離線或 API 限流：維持指向 releases 頁面的預設連結 */
-    void RELEASES;
+    /* 離線或 API 限流：維持 HTML 內建的當期版本下載連結 */
   }
 }
 
