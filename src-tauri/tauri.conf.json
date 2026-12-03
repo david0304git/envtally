@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Envtally",
-  "version": "0.4.0",
-  "identifier": "io.lutszhong.envtally",
+  "version": "0.4.1",
+  "identifier": "io.github.david0304git.envtally",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:5173",

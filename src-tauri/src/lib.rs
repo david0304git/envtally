@@ -4,6 +4,7 @@ mod scan;
 mod sh;
 
 use models::{Inventory, Updates};
+use tauri::Emitter;
 
 /// 掃描本機所有生態系（只讀，不改動任何系統狀態）。
 #[tauri::command]
@@ -14,11 +15,20 @@ async fn scan_local() -> Result<Inventory, String> {
 }
 
 /// 對上游檢查版本（會連網，由使用者按鈕觸發）。
+/// 每完成一個生態系就透過 `updates-progress` 事件串流推播給前端；
+/// 可傳入 `ecosystems` 只檢查指定分類。
 #[tauri::command]
-async fn check_updates() -> Result<Updates, String> {
-    tauri::async_runtime::spawn_blocking(scan::updates::check)
-        .await
-        .map_err(|e| format!("版本檢查失敗：{e}"))
+async fn check_updates(
+    app: tauri::AppHandle,
+    ecosystems: Option<Vec<String>>,
+) -> Result<Updates, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        scan::updates::check_with_progress(ecosystems.as_deref(), |progress| {
+            let _ = app.emit("updates-progress", &progress);
+        })
+    })
+    .await
+    .map_err(|e| format!("版本檢查失敗：{e}"))
 }
 
 /// 把目前盤點結果寫成重建清單（Brewfile / requirements / npm / gems / global.json / REBUILD.md）

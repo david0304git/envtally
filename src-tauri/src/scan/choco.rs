@@ -54,18 +54,18 @@ pub fn scan() -> Result<Part, String> {
         part.headline = Some(version);
     }
 
-    let listed = sh::run(
+    let listed = match sh::run(
         "choco",
         &["list", "--limit-output"],
         Duration::from_secs(180),
-    )
-    .or_else(|_| {
-        sh::run(
+    ) {
+        Ok(out) if out.ok() => Ok(out),
+        _ => sh::run(
             "choco",
             &["list", "--local-only", "--limit-output"],
             Duration::from_secs(180),
-        )
-    });
+        ),
+    };
 
     match listed {
         Ok(out) => {

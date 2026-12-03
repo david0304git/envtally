@@ -82,6 +82,52 @@ pub fn scan() -> Result<Part, String> {
         part.items.push(item);
     }
 
+    // 額外掃描 fnm 與 mise 管理的 Node.js 版本
+    let extra_roots: Vec<(&str, String)> = if cfg!(windows) {
+        vec![]
+    } else {
+        let h = sh::home();
+        vec![
+            ("fnm", format!("{h}/Library/Application Support/fnm/node-versions")),
+            ("fnm", format!("{h}/.local/share/fnm/node-versions")),
+            ("mise", format!("{h}/.local/share/mise/installs/node")),
+        ]
+    };
+    for (manager, root) in extra_roots {
+        if let Ok(entries) = std::fs::read_dir(&root) {
+            for entry in entries.flatten() {
+                let dir_name = entry.file_name().to_string_lossy().to_string();
+                let version = dir_name.trim_start_matches('v').to_string();
+                if !version.chars().next().map(|c| c.is_ascii_digit()).unwrap_or(false) {
+                    continue;
+                }
+                let node_bin = entry.path().join("installation").join("bin").join("node");
+                let alt_bin = entry.path().join("bin").join("node");
+                let actual_bin = if node_bin.is_file() {
+                    node_bin
+                } else if alt_bin.is_file() {
+                    alt_bin
+                } else {
+                    continue;
+                };
+                found_anything = true;
+                let is_active = active_node
+                    .as_ref()
+                    .map(|active| active == &actual_bin.display().to_string())
+                    .unwrap_or(false);
+                let mut item = Item::new("node", manager, "Node.js", &version)
+                    .kind("runtime")
+                    .at(entry.path().display().to_string())
+                    .about("JavaScript 執行環境");
+                if is_active {
+                    item = item.note_i18n("目前 PATH 使用中", "note.node.active", &[]);
+                }
+                ordered.push((is_active, version));
+                part.items.push(item);
+            }
+        }
+    }
+
     if !found_anything {
         if let Ok(out) = sh::run("node", &["-v"], Duration::from_secs(10)) {
             if let Some(version) = pick_version(out.text()) {

@@ -87,8 +87,9 @@ struct Candidate {
 /// 這個實際路徑是否已由其他分類管理（不重複列）
 fn is_managed(target: &str) -> bool {
     let path = target.replace('\\', "/");
+    let lower = path.to_lowercase();
     path.contains("/Cellar/")
-        || path.contains("/chocolatey/")
+        || lower.contains("/chocolatey/")
         || path.ends_with("/.cargo/bin/rustup")
         || path.contains("/Python.framework/")
         || path.contains("node_modules")
@@ -147,7 +148,7 @@ fn collect_from(dirs: &[PathBuf], warnings: &mut Vec<String>) -> Vec<Candidate> 
             let lower = name.to_lowercase();
             if HELPER_SCRIPTS.contains(&lower.as_str())
                 || OWNED_ELSEWHERE.contains(&lower.as_str())
-                || seen.iter().any(|seen_name| *seen_name == lower)
+                || seen.contains(&lower)
             {
                 continue;
             }
@@ -302,9 +303,17 @@ pub fn scan() -> Result<Part, String> {
             item = item.cmd(format!("uv tool upgrade {}", candidate.name));
         }
         if GUI_LAUNCHERS.contains(&candidate.name.as_str()) {
-            item = item.note("圖形介面程式；執行 --version 會開啟視窗，因此不探測版本");
+            item = item.note_i18n(
+                "圖形介面程式；執行 --version 會開啟視窗，因此不探測版本",
+                "note.cli.gui",
+                &[],
+            );
         } else if candidate.dir.to_string_lossy().contains(".local/bin") {
-            item = item.note("使用者自行安裝（~/.local/bin）");
+            item = item.note_i18n(
+                "使用者自行安裝（~/.local/bin）",
+                "note.cli.localBin",
+                &[],
+            );
         }
         part.items.push(item);
     }

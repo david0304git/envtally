@@ -94,7 +94,8 @@ fn push_package(part: &mut Part, root: &Path, dir: &str) {
     };
     let mut item = Item::new("bun", "bun 全域", &name, &version)
         .kind("package")
-        .cmd(format!("bun remove -g {name}"));
+        .cmd(format!("bun update -g {name}"))
+        .rm(format!("bun remove -g {name}"));
     if let Some(description) = description {
         item = item.about(description);
     }

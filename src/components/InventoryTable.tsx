@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { useT } from "../i18nContext";
+import { localizeHeadline, localizeSource, localizeVersion } from "../i18nRuntime";
 import { ecoBlurb, ecoLabel, kindLabel, type SortDir, type SortKey, type ViewRow } from "../rows";
 
 interface Props {
@@ -40,12 +41,16 @@ export default function InventoryTable({
     { key: null, label: t("col.note"), className: "h-note" },
   ];
 
-  // 用 DOM 順序移動焦點，比維護一份索引狀態更不容易出錯
+  // 用 DOM 順序移動焦點並同步切換右側 Inspector，逛清單不用反覆按 Enter
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>, delta: number) => {
     const rows = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>(".inv-row") ?? []);
     const index = rows.indexOf(event.currentTarget);
     const next = rows[index + delta];
-    if (next) next.focus();
+    if (next) {
+      next.focus();
+      const nextId = next.dataset.rowId;
+      if (nextId) onSelect(nextId);
+    }
   };
 
   return (
@@ -125,7 +130,7 @@ export default function InventoryTable({
               </svg>
               <span className="group-label">{ecoLabel(entry.id, entry.label, t)}</span>
               {entry.headline ? (
-                <span className="group-version">{entry.headline}</span>
+                <span className="group-version">{localizeHeadline(entry.headline, t)}</span>
               ) : (
                 <span className="group-blurb">{ecoBlurb(entry.id, entry.blurb, t)}</span>
               )}
@@ -140,13 +145,23 @@ export default function InventoryTable({
         }
 
         const { row } = entry;
+        const noteText = row.noteKey
+          ? t(
+              row.noteKey,
+              Object.fromEntries(row.noteArgs.map((value, index) => [String(index), value])),
+            )
+          : row.note;
         const classes = ["inv-row"];
         if (row.statusResolved === "outdated") classes.push("is-outdated");
         if (row.id === selectedId) classes.push("is-selected");
 
+        const sourceText = localizeSource(row.source, t);
+        const versionText = localizeVersion(row.version, t);
+
         return (
           <div
             key={row.id}
+            data-row-id={row.id}
             className={classes.join(" ")}
             role="row"
             tabIndex={0}
@@ -181,7 +196,7 @@ export default function InventoryTable({
                 </span>
               )}
             </span>
-            <span className="cell-version">{row.version}</span>
+            <span className="cell-version">{versionText}</span>
             <span className="cell-latest">
               {row.latestResolved ? (
                 row.latestResolved
@@ -191,17 +206,12 @@ export default function InventoryTable({
                 <span className="cell-faint">{t("cell.none")}</span>
               )}
             </span>
-            <span className="cell-source" title={row.source}>
-              {row.source}
+            <span className="cell-source" title={sourceText}>
+              {sourceText}
             </span>
             <span className="cell-kind">{kindLabel(row.kind, t)}</span>
-            <span className="cell-note" title={row.note ?? undefined}>
-              {row.noteKey
-                ? t(
-                    row.noteKey,
-                    Object.fromEntries(row.noteArgs.map((value, index) => [String(index), value])),
-                  )
-                : row.note}
+            <span className="cell-note" title={noteText ?? undefined}>
+              {noteText}
             </span>
           </div>
         );

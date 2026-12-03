@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -19,10 +20,16 @@ jobs:
         include:
           - name: macOS (arm64)
             os: macos-latest
-            artifact: envtally-macos
+            target: aarch64-apple-darwin
+            artifact: envtally-macos-arm64
+          - name: macOS (Intel x64)
+            os: macos-latest
+            target: x86_64-apple-darwin
+            artifact: envtally-macos-x64
           - name: Windows (x64)
             os: windows-latest
-            artifact: envtally-windows
+            target: x86_64-pc-windows-msvc
+            artifact: envtally-windows-x64
 
     steps:
       - uses: actions/checkout@v4
@@ -33,12 +40,15 @@ jobs:
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+          components: clippy
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
 
-      - name: 檢查個資（主機名／機型／截圖）
+      - name: Check private data
         shell: bash
         run: ./scripts/check-private-data.sh
 
@@ -48,15 +58,55 @@ jobs:
       - name: Frontend typecheck + build
         run: npm run build
 
-      - name: Rust unit tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Rust clippy & unit tests
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: |
+          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path src-tauri/Cargo.toml
 
-      # Windows 會產出 .msi / .exe（Tauri 會自動下載 WiX 與 NSIS）
       - name: Build app bundle
-        run: npx tauri build
+        run: npx tauri build --target ${{ matrix.target }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: src-tauri/target/release/bundle/**
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/**
           if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-artifacts
+
+      - name: Collect installers and generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          mkdir -p release-files
+          find dist-artifacts -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' \) -exec cp {} release-files/ \;
+          (cd release-files && sha256sum * > SHA256SUMS.txt)
+          ls -lh release-files
+          cat release-files/SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-files/* --clobber
+          else
+            gh release create "$TAG" release-files/* \
+              --title "Envtally $TAG" \
+              --generate-notes
+          fi

@@ -5,10 +5,12 @@ use std::time::Duration;
 
 fn rustup_home() -> String {
     std::env::var("RUSTUP_HOME").unwrap_or_else(|_| {
-        format!(
-            "{}/.rustup",
-            std::env::var("HOME").unwrap_or_else(|_| String::from("/"))
-        )
+        let home = sh::home();
+        if cfg!(windows) {
+            format!("{home}\\.rustup")
+        } else {
+            format!("{home}/.rustup")
+        }
     })
 }
 
@@ -32,7 +34,8 @@ pub fn scan() -> Result<Part, String> {
         dirs.sort_by_key(|e| e.file_name());
         for entry in dirs {
             let name = entry.file_name().to_string_lossy().to_string();
-            let rustc = entry.path().join("bin").join("rustc");
+            let rustc_bin = if cfg!(windows) { "rustc.exe" } else { "rustc" };
+            let rustc = entry.path().join("bin").join(rustc_bin);
             let version = if rustc.is_file() {
                 sh::run(
                     &rustc.display().to_string(),
@@ -107,32 +110,42 @@ pub fn scan() -> Result<Part, String> {
     }
 
     // cargo install 裝的執行檔
-    match sh::run("cargo", &["install", "--list"], Duration::from_secs(60)) {
-        Ok(out) if out.ok() => {
-            for line in out.stdout.lines() {
-                let trimmed = line.trim();
-                if trimmed.is_empty() || line.starts_with(' ') || !trimmed.contains(" v") {
-                    continue;
+    if sh::exists("cargo") {
+        match sh::run("cargo", &["install", "--list"], Duration::from_secs(60)) {
+            Ok(out) if out.ok() => {
+                for line in out.stdout.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.is_empty() || line.starts_with(' ') || !trimmed.contains(" v") {
+                        continue;
+                    }
+                    let Some((name, rest)) = trimmed.split_once(" v") else {
+                        continue;
+                    };
+                    let version = rest
+                        .split_whitespace()
+                        .next()
+                        .unwrap_or("")
+                        .trim_end_matches(':')
+                        .trim();
+                    if version.is_empty() {
+                        continue;
+                    }
+                    part.items.push(
+                        Item::new("rust", "cargo install", name, version)
+                            .kind("binary")
+                            .cmd(format!("cargo install {name} --force"))
+                            .rm(format!("cargo uninstall {name}")),
+                    );
                 }
-                let Some((name, rest)) = trimmed.split_once(" v") else {
-                    continue;
-                };
-                let version = rest.trim_end_matches(':').trim();
-                part.items.push(
-                    Item::new("rust", "cargo install", name, version)
-                        .kind("binary")
-                        .cmd(format!("cargo install {name} --force"))
-                        .rm(format!("cargo uninstall {name}")),
-                );
             }
-        }
-        Ok(out) => {
-            let msg = first_line(out.text());
-            if !msg.is_empty() {
-                part.warn(format!("cargo install 清單讀取失敗：{msg}"));
+            Ok(out) => {
+                let msg = first_line(out.text());
+                if !msg.is_empty() {
+                    part.warn(format!("cargo install 清單讀取失敗：{msg}"));
+                }
             }
+            Err(e) => part.warn(format!("cargo install 清單讀取失敗：{e}")),
         }
-        Err(e) => part.warn(format!("cargo install 清單讀取失敗：{e}")),
     }
 
     if !found && part.items.is_empty() {

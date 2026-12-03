@@ -52,6 +52,16 @@ export interface Updates {
   checkedEcosystems: string[];
   patches: Patch[];
   warnings: string[];
+  appLatest?: string | null;
+}
+
+export interface UpdateProgress {
+  ecosystem: string;
+  ok: boolean;
+  patches: Patch[];
+  warnings: string[];
+  completed: number;
+  total: number;
 }
 
 export interface ExportResult {

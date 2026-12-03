@@ -5,11 +5,27 @@ const REPO = "david0304git/envtally";
 
 /* ── 主題 ─────────────────────────────────────────────── */
 
+function readStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredTheme(theme) {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    /* 隱私模式或沙箱環境可能禁止 localStorage */
+  }
+}
+
 function preferredTheme() {
   // ?theme=light|dark 可強制指定（截圖與分享連結用，不寫入 localStorage）
   const forced = new URLSearchParams(location.search).get("theme");
   if (forced === "light" || forced === "dark") return forced;
-  const saved = localStorage.getItem(THEME_KEY);
+  const saved = readStoredTheme();
   if (saved === "light" || saved === "dark") return saved;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
@@ -38,7 +54,7 @@ function fadeTheme() {
 
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  localStorage.setItem(THEME_KEY, next);
+  saveStoredTheme(next);
   fadeTheme();
   applyTheme(next);
 });
@@ -47,7 +63,7 @@ document.getElementById("theme-toggle")?.addEventListener("click", () => {
 window
   .matchMedia("(prefers-color-scheme: dark)")
   .addEventListener("change", () => {
-    if (!localStorage.getItem(THEME_KEY)) applyTheme(preferredTheme());
+    if (!readStoredTheme()) applyTheme(preferredTheme());
   });
 
 /* ── 最新版本與下載連結 ───────────────────────────────── */
@@ -67,6 +83,10 @@ function pickAsset(assets, patterns) {
   return null;
 }
 
+function isSafeGitHubDownload(url) {
+  return typeof url === "string" && url.startsWith(`https://github.com/${REPO}/releases/download/`);
+}
+
 async function loadLatest() {
   try {
     const response = await fetch(RELEASES, {
@@ -79,29 +99,30 @@ async function loadLatest() {
     const mac = pickAsset(assets, [/aarch64\.dmg$/i, /\.dmg$/i]);
     const win = pickAsset(assets, [/x64-setup\.exe$/i, /\.exe$/i, /\.msi$/i]);
 
-    if (mac) {
+    if (mac && isSafeGitHubDownload(mac.browser_download_url)) {
       const link = document.getElementById("dl-mac");
       if (link) link.href = mac.browser_download_url;
     }
-    if (win) {
+    if (win && isSafeGitHubDownload(win.browser_download_url)) {
       const link = document.getElementById("dl-win");
       if (link) link.href = win.browser_download_url;
     }
 
     // 同步版本字串（標題、安裝區、頁尾）
-    const tag = release.tag_name || "";
+    const tag = typeof release.tag_name === "string" ? release.tag_name : "";
     if (tag) {
       setText("version-label", tag);
       setText("footer-version", tag);
-      setText("install-version", `目前版本 ${tag}`);
+      setText(
+        "install-version",
+        assets.length > 0 ? `目前版本 ${tag} · ${assets.length} 個檔案` : `目前版本 ${tag}`,
+      );
     }
     // 副檔名提示跟著實際檔案走
     const macKbd = document.querySelector("#dl-mac .kbd");
     const winKbd = document.querySelector("#dl-win .kbd");
     if (mac && macKbd) macKbd.textContent = mac.name.match(/\.(dmg|zip)$/i)?.[0] ?? ".dmg";
     if (win && winKbd) winKbd.textContent = win.name.match(/\.(exe|msi)$/i)?.[0] ?? ".exe";
-
-    setText("install-version", `目前版本 ${tag} · ${assets.length} 個檔案`);
   } catch {
     /* 離線或 API 限流：維持 HTML 內建的當期版本下載連結 */
   }

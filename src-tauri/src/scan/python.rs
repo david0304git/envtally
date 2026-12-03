@@ -2,7 +2,7 @@ use crate::models::Item;
 use crate::scan::{first_line, version_key, Part};
 use crate::sh;
 use serde::Deserialize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 #[derive(Deserialize)]
@@ -46,16 +46,23 @@ pub struct Interp {
 }
 
 fn is_python_bin(name: &str) -> bool {
-    if name == "python3" || name == "python" {
+    let base = if cfg!(windows) {
+        name.strip_suffix(".exe")
+            .or_else(|| name.strip_suffix(".EXE"))
+            .unwrap_or(name)
+    } else {
+        name
+    };
+    if base == "python3" || base == "python" {
         return true;
     }
-    match name.strip_prefix("python3.") {
+    match base.strip_prefix("python3.") {
         Some(rest) => !rest.is_empty() && rest.chars().all(|c| c.is_ascii_digit()),
         None => false,
     }
 }
 
-fn probe(path: &PathBuf) -> Option<Interp> {
+fn probe(path: &Path) -> Option<Interp> {
     let exe = path.to_str()?;
     let out = sh::run(
         exe,
@@ -84,7 +91,7 @@ fn probe(path: &PathBuf) -> Option<Interp> {
         format!("Python {version}")
     };
     Some(Interp {
-        path: path.clone(),
+        path: path.to_path_buf(),
         version,
         prefix,
         source,
@@ -106,6 +113,22 @@ pub fn discover() -> Vec<Interp> {
             .collect();
         found.sort();
         candidates.extend(found);
+    }
+
+    // pyenv / mise 安裝的直譯器
+    let home = sh::home();
+    for manager_dir in [
+        format!("{home}/.pyenv/versions"),
+        format!("{home}/.local/share/mise/installs/python"),
+    ] {
+        if let Ok(entries) = std::fs::read_dir(&manager_dir) {
+            for entry in entries.flatten() {
+                let bin = entry.path().join("bin").join("python3");
+                if bin.is_file() {
+                    candidates.push(bin);
+                }
+            }
+        }
     }
 
     // python.org 安裝器：多版本都掛在 framework 底下
@@ -139,10 +162,11 @@ pub fn discover() -> Vec<Interp> {
         if let Ok(out) = sh::run("py", &["-0p"], Duration::from_secs(15)) {
             for line in out.stdout.lines() {
                 if let Some(idx) = line.find(":\\").or_else(|| line.find(":/")) {
-                    let path = line[idx..].trim().split_whitespace().next().unwrap_or("");
-                    let path = PathBuf::from(path);
-                    if path.is_file() {
-                        candidates.push(path);
+                    if let Some(start) = idx.checked_sub(1) {
+                        let path = PathBuf::from(line[start..].trim());
+                        if path.is_file() {
+                            candidates.push(path);
+                        }
                     }
                 }
             }

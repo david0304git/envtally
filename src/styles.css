@@ -231,6 +231,18 @@ button {
   border-color: transparent;
 }
 
+.btn--amber {
+  color: var(--amber);
+  background: var(--amber-bg);
+  border-color: var(--amber-line);
+}
+
+.btn--amber:hover:not(:disabled) {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
 .btn--tiny {
   height: 22px;
   padding: 0 8px;
@@ -1124,6 +1136,11 @@ button {
 
 .footer-busy {
   color: var(--amber);
+}
+
+.footer-diff {
+  color: var(--green);
+  cursor: help;
 }
 
 /* ── 窄視窗：細節抽屜改成浮層 ───────────────────────────── */

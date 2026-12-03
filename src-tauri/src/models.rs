@@ -161,4 +161,18 @@ pub struct Updates {
     pub checked_ecosystems: Vec<String>,
     pub patches: Vec<Patch>,
     pub warnings: Vec<String>,
+    /// 若 GitHub Releases 有新版 Envtally，填入版號（只在手動按檢查更新時順帶查一次，失敗靜默略過）
+    pub app_latest: Option<String>,
+}
+
+/// 單一生態系檢查完成時即時推播給前端的進度事件。
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateProgress {
+    pub ecosystem: String,
+    pub ok: bool,
+    pub patches: Vec<Patch>,
+    pub warnings: Vec<String>,
+    pub completed: usize,
+    pub total: usize,
 }

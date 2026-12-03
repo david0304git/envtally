@@ -53,7 +53,7 @@ fn safe_name(text: &str) -> String {
         .chars()
         .map(|c| if c.is_alphanumeric() || c == '.' { c } else { '-' })
         .collect();
-    // 收斂連續的 '-' 並去掉頭尾
+    // 收斂連續的 '-' 並去掉頭尾與前導點
     let mut out = String::with_capacity(mapped.len());
     for c in mapped.chars() {
         if c == '-' && out.ends_with('-') {
@@ -61,7 +61,63 @@ fn safe_name(text: &str) -> String {
         }
         out.push(c);
     }
-    out.trim_matches('-').to_string()
+    let cleaned = out.trim_matches(|c| c == '-' || c == '.');
+    if cleaned.is_empty() {
+        String::from("default")
+    } else {
+        cleaned.to_string()
+    }
+}
+
+/// POSIX sh 單引號跳脫（並移除換行與 NUL，防止腳本注入）
+fn shell_quote(value: &str) -> String {
+    let clean: String = value
+        .chars()
+        .filter(|&c| c != '\n' && c != '\r' && c != '\0')
+        .collect();
+    format!("'{}'", clean.replace('\'', "'\\''"))
+}
+
+/// Ruby 單引號字串跳脫（防止 Brewfile 裡的 `#{...}` 插值與引號逸出）
+fn ruby_single_quote(value: &str) -> String {
+    let clean: String = value
+        .chars()
+        .filter(|&c| c != '\n' && c != '\r' && c != '\0')
+        .collect();
+    format!("'{}'", clean.replace('\\', "\\\\").replace('\'', "\\'"))
+}
+
+/// XML 屬性值跳脫（供 Chocolatey packages.config 使用）
+fn xml_escape(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&apos;"),
+            '\n' | '\r' | '\0' => {}
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// 產生不重複的匯出資料夾（同一秒連按兩次也不覆蓋既有檔案）
+fn unique_export_folder(base: &Path, ts: &str) -> PathBuf {
+    let root = base.join("Envtally");
+    let first = root.join(format!("export-{ts}"));
+    if !first.exists() {
+        return first;
+    }
+    for n in 2..=999 {
+        let candidate = root.join(format!("export-{ts}-{n}"));
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    root.join(format!("export-{ts}-{}", now_ms()))
 }
 
 fn items_of<'a>(inventory: &'a Inventory, ecosystem: &str) -> Vec<&'a Item> {
@@ -77,7 +133,6 @@ fn items_of<'a>(inventory: &'a Inventory, ecosystem: &str) -> Vec<&'a Item> {
 struct Words {
     title: String,
     scanned: &'static str,
-    files: &'static str,
     file: &'static str,
     purpose: &'static str,
     rebuild: &'static str,
@@ -90,7 +145,6 @@ fn words(lang: &str) -> Words {
         "en" => Words {
             title: String::from("# Rebuild list"),
             scanned: "Scanned",
-            files: "## Files",
             file: "File",
             purpose: "Purpose",
             rebuild: "## Rebuild commands",
@@ -100,7 +154,6 @@ fn words(lang: &str) -> Words {
         "zh-CN" => Words {
             title: String::from("# 重建清单"),
             scanned: "扫描时间",
-            files: "## 文件",
             file: "文件",
             purpose: "用途",
             rebuild: "## 重建指令",
@@ -110,7 +163,6 @@ fn words(lang: &str) -> Words {
         _ => Words {
             title: String::from("# 重建清單"),
             scanned: "掃描時間",
-            files: "## 檔案",
             file: "檔案",
             purpose: "用途",
             rebuild: "## 重建指令",
@@ -130,7 +182,8 @@ pub fn write_bundle_at(
     lang: &str,
     base: &Path,
 ) -> Result<ExportResult, String> {
-    let folder = base.join("Envtally").join(format!("export-{}", stamp()));
+    let ts = stamp();
+    let folder = unique_export_folder(base, &ts);
     std::fs::create_dir_all(&folder).map_err(|e| format!("建立資料夾失敗：{e}"))?;
 
     let mut files: Vec<String> = Vec::new();
@@ -143,13 +196,13 @@ pub fn write_bundle_at(
 
     // ── Brewfile ──
     let brew = items_of(inventory, "brew");
-    let mut brewfile = format!("# Envtally — {}\n", stamp());
+    let mut brewfile = format!("# Envtally — {ts}\n");
     brewfile.push_str("# brew bundle install --file=Brewfile\n");
     for item in brew.iter().filter(|item| item.kind == "formula") {
-        brewfile.push_str(&format!("brew \"{}\"\n", item.name));
+        brewfile.push_str(&format!("brew {}\n", ruby_single_quote(&item.name)));
     }
     for item in brew.iter().filter(|item| item.kind == "cask") {
-        brewfile.push_str(&format!("cask \"{}\"\n", item.name));
+        brewfile.push_str(&format!("cask {}\n", ruby_single_quote(&item.name)));
     }
     if brew.iter().any(|item| item.kind == "formula" || item.kind == "cask") {
         write("Brewfile", brewfile)?;
@@ -162,15 +215,27 @@ pub fn write_bundle_at(
         by_interp.entry(item.source.clone()).or_default().push(item);
     }
     for (source, packages) in &by_interp {
-        let mut body = format!("# {source}\n");
-        body.push_str(&format!(
-            "# pip install -r requirements-{}.txt\n",
-            safe_name(source)
-        ));
+        let safe_src = safe_name(source);
+        let clean_source: String = source
+            .chars()
+            .filter(|&c| c != '\n' && c != '\r' && c != '\0')
+            .collect();
+        let mut body = format!("# {clean_source}\n");
+        body.push_str(&format!("# pip install -r requirements-{safe_src}.txt\n"));
         for package in packages {
-            body.push_str(&format!("{}=={}\n", package.name, package.version));
+            let name: String = package
+                .name
+                .chars()
+                .filter(|&c| c != '\n' && c != '\r' && c != '\0')
+                .collect();
+            let version: String = package
+                .version
+                .chars()
+                .filter(|&c| c != '\n' && c != '\r' && c != '\0')
+                .collect();
+            body.push_str(&format!("{name}=={version}\n"));
         }
-        write(&format!("requirements-{}.txt", safe_name(source)), body)?;
+        write(&format!("requirements-{safe_src}.txt"), body)?;
     }
 
     // ── npm 全域 ──
@@ -182,7 +247,8 @@ pub fn write_bundle_at(
         let mut body = String::from("#!/bin/sh\n# Envtally — npm global packages\nset -e\nnpm install -g \\\n");
         for (index, package) in node_packages.iter().enumerate() {
             let sep = if index + 1 == node_packages.len() { "" } else { " \\\n" };
-            body.push_str(&format!("  {}@{}{}", package.name, package.version, sep));
+            let spec = format!("{}@{}", package.name, package.version);
+            body.push_str(&format!("  {}{sep}", shell_quote(&spec)));
         }
         body.push('\n');
         write("npm-globals.sh", body)?;
@@ -196,7 +262,11 @@ pub fn write_bundle_at(
     if !gems.is_empty() {
         let mut body = String::from("#!/bin/sh\n# Envtally — Ruby gems\nset -e\n");
         for gem in &gems {
-            body.push_str(&format!("gem install {} -v {}\n", gem.name, gem.version));
+            body.push_str(&format!(
+                "gem install {} -v {}\n",
+                shell_quote(&gem.name),
+                shell_quote(&gem.version)
+            ));
         }
         write("gems.sh", body)?;
     }
@@ -206,17 +276,88 @@ pub fn write_bundle_at(
         .into_iter()
         .find(|item| item.kind == "sdk")
     {
-        let body = format!(
-            "{{\n  \"sdk\": {{\n    \"version\": \"{}\",\n    \"rollForward\": \"latestPatch\"\n  }}\n}}\n",
-            sdk.version
-        );
+        let payload = serde_json::json!({
+            "sdk": {
+                "version": sdk.version,
+                "rollForward": "latestPatch"
+            }
+        });
+        let mut body = serde_json::to_string_pretty(&payload)
+            .map_err(|e| format!("序列化 global.json 失敗：{e}"))?;
+        body.push('\n');
         write("global.json", body)?;
+    }
+
+    // ── Chocolatey packages.config（Windows）──
+    let choco_packages: Vec<&Item> = items_of(inventory, "choco")
+        .into_iter()
+        .filter(|item| item.kind == "package")
+        .collect();
+    if !choco_packages.is_empty() {
+        let mut body = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<packages>\n");
+        for pkg in &choco_packages {
+            body.push_str(&format!(
+                "  <package id=\"{}\" version=\"{}\" />\n",
+                xml_escape(&pkg.name),
+                xml_escape(&pkg.version)
+            ));
+        }
+        body.push_str("</packages>\n");
+        write("choco-packages.config", body)?;
+    }
+
+    // ── Rust cargo install ──
+    let cargo_bins: Vec<&Item> = items_of(inventory, "rust")
+        .into_iter()
+        .filter(|item| item.kind == "binary")
+        .collect();
+    if !cargo_bins.is_empty() {
+        let mut body = String::from("#!/bin/sh\n# Envtally — cargo install binaries\nset -e\n");
+        for bin in &cargo_bins {
+            body.push_str(&format!(
+                "cargo install {} --version {}\n",
+                shell_quote(&bin.name),
+                shell_quote(&bin.version)
+            ));
+        }
+        write("cargo-globals.sh", body)?;
+    }
+
+    // ── Bun 全域套件 ──
+    let bun_packages: Vec<&Item> = items_of(inventory, "bun")
+        .into_iter()
+        .filter(|item| item.kind == "package")
+        .collect();
+    if !bun_packages.is_empty() {
+        let mut body = String::from("#!/bin/sh\n# Envtally — Bun global packages\nset -e\nbun add -g \\\n");
+        for (index, pkg) in bun_packages.iter().enumerate() {
+            let sep = if index + 1 == bun_packages.len() { "" } else { " \\\n" };
+            let spec = format!("{}@{}", pkg.name, pkg.version);
+            body.push_str(&format!("  {}{sep}", shell_quote(&spec)));
+        }
+        body.push('\n');
+        write("bun-globals.sh", body)?;
+    }
+
+    // ── Go GOPATH/bin 清單 ──
+    let go_bins: Vec<&Item> = items_of(inventory, "go")
+        .into_iter()
+        .filter(|item| item.kind == "binary")
+        .collect();
+    if !go_bins.is_empty() {
+        let mut body = String::from("# Envtally — Go binaries in GOPATH/bin\n# (Reinstall with `go install <module>@<version>`)\n");
+        for bin in &go_bins {
+            let clean_name: String = bin.name.chars().filter(|&c| c != '\n' && c != '\r').collect();
+            let clean_ver: String = bin.version.chars().filter(|&c| c != '\n' && c != '\r').collect();
+            body.push_str(&format!("{clean_name}\t{clean_ver}\n"));
+        }
+        write("go-binaries.txt", body)?;
     }
 
     // ── REBUILD.md ──
     let text = words(lang);
     let mut md = format!("{}\n\n", text.title);
-    md.push_str(&format!("- {}: {}\n", text.scanned, stamp()));
+    md.push_str(&format!("- {}: {ts}\n", text.scanned));
     md.push_str(&format!(
         "- {} · {} · {}\n\n",
         inventory.model, inventory.os, inventory.arch
@@ -227,7 +368,11 @@ pub fn write_bundle_at(
     for name in &files {
         let purpose = match name.as_str() {
             "Brewfile" => "Homebrew formula / cask",
+            "choco-packages.config" => "Chocolatey packages (Windows)",
             "npm-globals.sh" => "npm global packages",
+            "bun-globals.sh" => "Bun global packages",
+            "cargo-globals.sh" => "Rust cargo install binaries",
+            "go-binaries.txt" => "Go binaries (GOPATH/bin)",
             "gems.sh" => "Ruby gems",
             "global.json" => ".NET SDK version",
             _ if name.starts_with("requirements-") => "Python packages",
@@ -240,6 +385,9 @@ pub fn write_bundle_at(
     if files.iter().any(|name| name == "Brewfile") {
         md.push_str("```sh\nbrew bundle install --file=Brewfile\n```\n\n");
     }
+    if files.iter().any(|name| name == "choco-packages.config") {
+        md.push_str("```powershell\nchoco install choco-packages.config -y\n```\n\n");
+    }
     for source in by_interp.keys() {
         md.push_str(&format!(
             "```sh\npip install -r requirements-{}.txt\n```\n\n",
@@ -248,6 +396,12 @@ pub fn write_bundle_at(
     }
     if files.iter().any(|name| name == "npm-globals.sh") {
         md.push_str("```sh\nsh npm-globals.sh\n```\n\n");
+    }
+    if files.iter().any(|name| name == "bun-globals.sh") {
+        md.push_str("```sh\nsh bun-globals.sh\n```\n\n");
+    }
+    if files.iter().any(|name| name == "cargo-globals.sh") {
+        md.push_str("```sh\nsh cargo-globals.sh\n```\n\n");
     }
     if files.iter().any(|name| name == "gems.sh") {
         md.push_str("```sh\nsh gems.sh\n```\n\n");
@@ -270,23 +424,130 @@ pub fn write_bundle_at(
     })
 }
 
-/// 在 Finder 裡選取匯出的資料夾。
-pub fn reveal(path: &str) -> Result<(), String> {
+/// 確認目標路徑位於允許的匯出根目錄之下（防止任意路徑開啟／執行）。
+fn validate_reveal_path(path: &str, allowed_root: &Path) -> Result<PathBuf, String> {
     let target = Path::new(path);
     if !target.exists() {
         return Err(String::from("路徑不存在"));
     }
+    let canon_target =
+        std::fs::canonicalize(target).map_err(|e| format!("無法解析路徑：{e}"))?;
+    let canon_root =
+        std::fs::canonicalize(allowed_root).map_err(|_| String::from("匯出目錄不存在"))?;
+    if !canon_target.starts_with(&canon_root) {
+        return Err(String::from("只允許開啟 Envtally 匯出目錄內的檔案"));
+    }
+    Ok(canon_target)
+}
+
+/// 在 Finder / 檔案總管裡選取匯出的資料夾。
+pub fn reveal(path: &str) -> Result<(), String> {
+    let allowed_root = base_dir().join("Envtally");
+    let canon = validate_reveal_path(path, &allowed_root)?;
+    let display = canon.display().to_string();
+
     if cfg!(windows) {
-        // explorer 對 /select 的參數格式要求較鬆，失敗時回非零碼
+        // explorer /select 不吃 \\?\ 延伸前綴，先去掉
+        let win_path = display.strip_prefix("\\\\?\\").unwrap_or(&display);
         sh::run(
             "explorer",
-            &[&format!("/select,{path}")],
+            &[&format!("/select,{win_path}")],
             Duration::from_secs(15),
         )
         .map(|_| ())
     } else if cfg!(target_os = "macos") {
-        sh::run("open", &["-R", path], Duration::from_secs(15)).map(|_| ())
+        sh::run("open", &["-R", "--", &display], Duration::from_secs(15)).map(|_| ())
     } else {
-        sh::run("xdg-open", &[path], Duration::from_secs(15)).map(|_| ())
+        // Linux 的 xdg-open 對檔案會直接執行/開啟，所以若是檔案就改開上層資料夾
+        let dir = if canon.is_file() {
+            canon.parent().unwrap_or(&canon).display().to_string()
+        } else {
+            display
+        };
+        sh::run("xdg-open", &[&dir], Duration::from_secs(15)).map(|_| ())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ruby_single_quote, safe_name, shell_quote, validate_reveal_path, write_bundle_at, xml_escape};
+    use crate::models::{Ecosystem, Inventory, Item};
+
+    #[test]
+    fn xml_escape_handles_special_chars() {
+        assert_eq!(xml_escape("a&b<c>\"d'\n"), "a&amp;b&lt;c&gt;&quot;d&apos;");
+    }
+
+    #[test]
+    fn write_bundle_exports_choco_cargo_bun_and_go() {
+        let eco = |id: &str, items: Vec<Item>| Ecosystem {
+            id: id.to_string(),
+            label: id.to_string(),
+            blurb: String::new(),
+            items,
+            available: true,
+            checkable: false,
+            headline: None,
+            error: None,
+            warnings: Vec::new(),
+            duration_ms: 0,
+        };
+        let inventory = Inventory {
+            scanned_at_ms: 0,
+            host: String::from("test"),
+            os: String::from("macOS"),
+            arch: String::from("arm64"),
+            model: String::from("Mac"),
+            ecosystems: vec![
+                eco("choco", vec![Item::new("choco", "Chocolatey", "git", "2.47.1").kind("package")]),
+                eco("rust", vec![Item::new("rust", "cargo install", "ripgrep", "14.1.1").kind("binary")]),
+                eco("bun", vec![Item::new("bun", "bun 全域", "@acme/cli", "1.2.3").kind("package")]),
+                eco("go", vec![Item::new("go", "go install", "gopls", "v0.16.2").kind("binary")]),
+            ],
+        };
+        let base = std::env::temp_dir().join(format!("envtally-bundle-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let result = write_bundle_at(&inventory, "en", &base).expect("export should succeed");
+        assert!(result.files.contains(&String::from("choco-packages.config")));
+        assert!(result.files.contains(&String::from("cargo-globals.sh")));
+        assert!(result.files.contains(&String::from("bun-globals.sh")));
+        assert!(result.files.contains(&String::from("go-binaries.txt")));
+        assert!(result.files.contains(&String::from("REBUILD.md")));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn shell_quote_neutralizes_metacharacters() {
+        assert_eq!(shell_quote("pkg@1.0.0"), "'pkg@1.0.0'");
+        assert_eq!(shell_quote("a'b$(rm -rf /)\n"), "'a'\\''b$(rm -rf /)'");
+    }
+
+    #[test]
+    fn ruby_single_quote_prevents_interpolation() {
+        assert_eq!(ruby_single_quote("ripgrep"), "'ripgrep'");
+        assert_eq!(ruby_single_quote("#{system('id')}'\\"), "'#{system(\\'id\\')}\\'\\\\'");
+    }
+
+    #[test]
+    fn safe_name_handles_empty_and_dots() {
+        assert_eq!(safe_name("Python 3.13.6"), "Python-3.13.6");
+        assert_eq!(safe_name("..."), "default");
+        assert_eq!(safe_name("///"), "default");
+    }
+
+    #[test]
+    fn validate_reveal_path_blocks_outside_paths() {
+        let base = std::env::temp_dir().join(format!("envtally-export-test-{}", std::process::id()));
+        let allowed = base.join("Envtally");
+        let inside = allowed.join("export-2026");
+        let outside = base.join("other");
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&inside).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+
+        assert!(validate_reveal_path(&inside.display().to_string(), &allowed).is_ok());
+        assert!(validate_reveal_path(&outside.display().to_string(), &allowed).is_err());
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

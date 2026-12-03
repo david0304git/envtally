@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { localDescription } from "../i18nDesc";
 import { useT } from "../i18nContext";
+import { localizeSource, localizeVersion } from "../i18nRuntime";
 import { kindLabel, statusLabel, type Row } from "../rows";
 import { useSettings } from "../settings";
 
@@ -51,6 +52,13 @@ export default function Inspector({ row, onClose }: Props) {
   const { lang } = useSettings();
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [failedText, setFailedText] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const copy = async (text: string) => {
     try {
@@ -61,9 +69,11 @@ export default function Inspector({ row, onClose }: Props) {
       setFailedText(text);
       setCopiedText(null);
     }
-    window.setTimeout(() => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
       setCopiedText(null);
       setFailedText(null);
+      copyTimerRef.current = null;
     }, 2200);
   };
 
@@ -91,7 +101,7 @@ export default function Inspector({ row, onClose }: Props) {
           </button>
         </div>
         <h2 className="inspector-name">{row.name}</h2>
-        <p className="inspector-version">{row.version}</p>
+        <p className="inspector-version">{localizeVersion(row.version, t)}</p>
         {statusText && (
           <p className={`inspector-status is-${row.statusResolved}`}>{statusText}</p>
         )}
@@ -101,13 +111,28 @@ export default function Inspector({ row, onClose }: Props) {
       <dl className="fields">
         <div className="field">
           <dt>{t("insp.source")}</dt>
-          <dd>{row.source}</dd>
+          <dd>{localizeSource(row.source, t)}</dd>
         </div>
 
         {row.location && (
           <div className="field">
             <dt>{t("insp.location")}</dt>
-            <dd className="mono">{row.location}</dd>
+            <dd>
+              <div className="cmd">
+                <code className="mono">{row.location}</code>
+                <button
+                  type="button"
+                  className="btn btn--tiny"
+                  onClick={() => void copy(row.location!)}
+                >
+                  {stateOf(row.location) === "ok"
+                    ? t("insp.copied")
+                    : stateOf(row.location) === "manual"
+                      ? t("insp.manual")
+                      : t("insp.copy")}
+                </button>
+              </div>
+            </dd>
           </div>
         )}
 

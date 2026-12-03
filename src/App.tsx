@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkUpdates, exportRebuild, revealInFinder, scanLocal } from "./api";
+import { checkUpdates, exportRebuild, onUpdateProgress, revealInFinder, scanLocal } from "./api";
+import { buildBatchUpdateScript } from "./batchUpdate";
+import {
+  diffInventories,
+  loadCachedInventory,
+  loadCachedUpdates,
+  saveCachedInventory,
+  saveCachedUpdates,
+  type InventoryDiff,
+} from "./cache";
 import EcosystemRail from "./components/EcosystemRail";
 import Inspector from "./components/Inspector";
 import InventoryTable from "./components/InventoryTable";
@@ -7,6 +16,7 @@ import SpecPlate from "./components/SpecPlate";
 import Toolbar from "./components/Toolbar";
 import { LANGS, type Lang } from "./i18n";
 import { LangProvider, useT } from "./i18nContext";
+import { localizeSource, localizeWarning } from "./i18nRuntime";
 import {
   ALL_SCOPE,
   buildView,
@@ -21,7 +31,7 @@ import {
 } from "./rows";
 import { matchesQuery } from "./search";
 import { SettingsContext, useSettings, type SettingsValue } from "./settings";
-import type { ExportResult, Inventory, Updates } from "./types";
+import type { ExportResult, Inventory, Patch, UpdateProgress, Updates } from "./types";
 import {
   applyThemeMode,
   readLang,
@@ -71,6 +81,44 @@ export default function App() {
   );
 }
 
+/** 把單一生態系的串流進度合併進既有 Updates（只覆蓋該分類，保留其他分類狀態） */
+function mergeProgress(prev: Updates | null, progress: UpdateProgress): Updates {
+  const eco = progress.ecosystem;
+  const prefix = `${eco}|`;
+  const existingPatches = (prev?.patches ?? []).filter((patch) => !patch.key.startsWith(prefix));
+  const existingChecked = (prev?.checkedEcosystems ?? []).filter((id) => id !== eco);
+  const existingWarnings = prev?.warnings ?? [];
+
+  const nextChecked = progress.ok ? [...existingChecked, eco] : existingChecked;
+  const nextPatches: Patch[] = progress.ok
+    ? [...existingPatches, ...progress.patches]
+    : existingPatches;
+  const nextWarnings = [...existingWarnings, ...progress.warnings];
+
+  return {
+    checkedAtMs: Date.now(),
+    checkedEcosystems: nextChecked,
+    patches: nextPatches,
+    warnings: nextWarnings,
+  };
+}
+
+/** 把單分類檢查的最終結果合併進既有 Updates */
+function mergeScopedResult(prev: Updates | null, targetEco: string, result: Updates): Updates {
+  const prefix = `${targetEco}|`;
+  const existingPatches = (prev?.patches ?? []).filter((patch) => !patch.key.startsWith(prefix));
+  const existingChecked = (prev?.checkedEcosystems ?? []).filter((id) => id !== targetEco);
+  const nextChecked = result.checkedEcosystems.includes(targetEco)
+    ? [...existingChecked, targetEco]
+    : existingChecked;
+  return {
+    checkedAtMs: result.checkedAtMs,
+    checkedEcosystems: nextChecked,
+    patches: [...existingPatches, ...result.patches],
+    warnings: [...(prev?.warnings ?? []), ...result.warnings],
+  };
+}
+
 function Workspace() {
   const t = useT();
   // macOS 顯示 ⌘，其他平台顯示 Ctrl+
@@ -80,14 +128,28 @@ function Workspace() {
   );
   const { lang, theme, setLang, setTheme } = useSettings();
 
-  const [inventory, setInventory] = useState<Inventory | null>(null);
+  const cachedInitial = useMemo(() => loadCachedInventory(), []);
+  const [inventory, setInventory] = useState<Inventory | null>(cachedInitial);
+  const [scanDiff, setScanDiff] = useState<InventoryDiff | null>(null);
+  const prevInventoryRef = useRef<Inventory | null>(cachedInitial);
   // 第一次載入後預設收合；之後重新掃描保留使用者展開的狀態
-  const collapsedInitialized = useRef(false);
+  const collapsedInitialized = useRef(cachedInitial !== null);
   const [scanning, setScanning] = useState(true);
   const [scanError, setScanError] = useState<string | null>(null);
-  const [updates, setUpdates] = useState<Updates | null>(null);
+  const [updates, setUpdates] = useState<Updates | null>(() => loadCachedUpdates());
   const [checking, setChecking] = useState(false);
+  const [checkProgress, setCheckProgress] = useState<{ completed: number; total: number } | null>(
+    null,
+  );
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [batchCopyState, setBatchCopyState] = useState<"idle" | "ok" | "error">("idle");
+  const batchCopyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (batchCopyTimerRef.current !== null) window.clearTimeout(batchCopyTimerRef.current);
+    };
+  }, []);
 
   const [scope, setScope] = useState<string>(ALL_SCOPE);
   const [query, setQuery] = useState("");
@@ -95,7 +157,9 @@ function Workspace() {
   const [sort, setSort] = useState<SortKey>("name");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
+    () => new Set(cachedInitial?.ecosystems.filter((eco) => eco.available).map((eco) => eco.id) ?? []),
+  );
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [warnOpen, setWarnOpen] = useState(false);
@@ -109,13 +173,26 @@ function Workspace() {
 
   const searchRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
+  const scanningRef = useRef(false);
+  const checkingRef = useRef(false);
+  const scanGenRef = useRef(0);
 
   const scan = useCallback(async () => {
+    if (scanningRef.current) return;
+    scanningRef.current = true;
+    const gen = ++scanGenRef.current;
     setScanning(true);
     setScanError(null);
     try {
       const next = await scanLocal();
+      if (gen !== scanGenRef.current) return;
+      const diff = prevInventoryRef.current
+        ? diffInventories(prevInventoryRef.current, next)
+        : null;
+      prevInventoryRef.current = next;
+      saveCachedInventory(next);
       setInventory(next);
+      setScanDiff(diff);
       setDismissedWarnings(new Set());
       if (!collapsedInitialized.current) {
         collapsedInitialized.current = true;
@@ -123,13 +200,17 @@ function Workspace() {
           new Set(next.ecosystems.filter((eco) => eco.available).map((eco) => eco.id)),
         );
       }
-      // 資料換了一輪，舊的版本檢查結果就對不上 key 了
-      setUpdates(null);
+      // 套件有變動時才清掉舊的版本檢查結果；沒變動則保留近期快取
+      if (diff !== null) {
+        setUpdates(null);
+        saveCachedUpdates(null);
+      }
       setSelectedId(null);
       setScope(ALL_SCOPE);
     } catch (error) {
       setScanError(error instanceof Error ? error.message : String(error));
     } finally {
+      scanningRef.current = false;
       setScanning(false);
     }
   }, []);
@@ -138,16 +219,56 @@ function Workspace() {
     void scan();
   }, [scan]);
 
-  const runCheck = useCallback(async () => {
+  const runCheck = useCallback(async (targetEco?: string) => {
+    if (scanningRef.current || checkingRef.current) return;
+    checkingRef.current = true;
+    const gen = scanGenRef.current;
     setChecking(true);
+    setCheckProgress(null);
     setCheckError(null);
-    try {
-      setUpdates(await checkUpdates());
+    if (!targetEco) {
+      // 全量檢查重新累積，讓每個生態系完成時即時亮燈
+      setUpdates({ checkedAtMs: Date.now(), checkedEcosystems: [], patches: [], warnings: [] });
       setDismissedWarnings(new Set());
+    }
+
+    let streamed = false;
+    const unlisten = await onUpdateProgress((progress) => {
+      if (gen !== scanGenRef.current) return;
+      streamed = true;
+      setCheckProgress({ completed: progress.completed, total: progress.total });
+      setUpdates((prev) => mergeProgress(prev, progress));
+    });
+
+    try {
+      const result = await checkUpdates(targetEco ? [targetEco] : undefined);
+      // 若檢查期間又重新掃描過，丟棄過期的檢查結果
+      if (gen === scanGenRef.current) {
+        if (targetEco) {
+          setUpdates((prev) => {
+            const next = streamed
+              ? prev
+                ? { ...prev, checkedAtMs: result.checkedAtMs }
+                : result
+              : mergeScopedResult(prev, targetEco, result);
+            saveCachedUpdates(next);
+            return next;
+          });
+        } else {
+          setUpdates(result);
+          saveCachedUpdates(result);
+        }
+        setDismissedWarnings(new Set());
+      }
     } catch (error) {
-      setCheckError(error instanceof Error ? error.message : String(error));
+      if (gen === scanGenRef.current) {
+        setCheckError(error instanceof Error ? error.message : String(error));
+      }
     } finally {
+      unlisten();
+      checkingRef.current = false;
       setChecking(false);
+      setCheckProgress(null);
     }
   }, []);
 
@@ -315,6 +436,7 @@ function Workspace() {
           row.name,
           row.version,
           row.source,
+          localizeSource(row.source, t),
           row.location,
           row.description,
           t(kindKey(row.kind)),
@@ -388,10 +510,10 @@ function Workspace() {
     const list: string[] = [];
     for (const eco of ecosystems) {
       const label = ecoLabel(eco.id, eco.label, t);
-      if (eco.error) list.push(`${label}：${eco.error}`);
-      for (const warning of eco.warnings) list.push(`${label}：${warning}`);
+      if (eco.error) list.push(`${label}：${localizeWarning(eco.error, t)}`);
+      for (const warning of eco.warnings) list.push(`${label}：${localizeWarning(warning, t)}`);
     }
-    for (const warning of updates?.warnings ?? []) list.push(warning);
+    for (const warning of updates?.warnings ?? []) list.push(localizeWarning(warning, t));
     if (scanError) list.push(`scan: ${scanError}`);
     if (checkError) list.push(`check: ${checkError}`);
     return list;
@@ -403,6 +525,33 @@ function Workspace() {
   );
 
   const scopeTotal = scope === ALL_SCOPE ? allRows.length : (counts.get(scope)?.total ?? 0);
+  const scopeCheckable = scope !== ALL_SCOPE && checkableEcosystems.has(scope);
+
+  const batchPlan = useMemo(() => buildBatchUpdateScript(visibleRows), [visibleRows]);
+
+  const copyBatchUpdates = useCallback(() => {
+    if (!batchPlan.command) return;
+    void navigator.clipboard
+      .writeText(batchPlan.command)
+      .then(() => setBatchCopyState("ok"))
+      .catch(() => setBatchCopyState("error"))
+      .finally(() => {
+        if (batchCopyTimerRef.current !== null) window.clearTimeout(batchCopyTimerRef.current);
+        batchCopyTimerRef.current = window.setTimeout(() => {
+          setBatchCopyState("idle");
+          batchCopyTimerRef.current = null;
+        }, 2200);
+      });
+  }, [batchPlan.command]);
+
+  const diffSummary = useMemo(() => {
+    if (!scanDiff) return null;
+    const parts: string[] = [];
+    if (scanDiff.added > 0) parts.push(t("diff.added", { n: scanDiff.added }));
+    if (scanDiff.changed > 0) parts.push(t("diff.changed", { n: scanDiff.changed }));
+    if (scanDiff.removed > 0) parts.push(t("diff.removed", { n: scanDiff.removed }));
+    return parts.join(" · ");
+  }, [scanDiff, t]);
 
   return (
     <div className="app">
@@ -599,6 +748,12 @@ function Workspace() {
             checkedAt={updates?.checkedAtMs ?? null}
             onToggleGroups={scope === ALL_SCOPE ? toggleAllGroups : null}
             allGroupsCollapsed={allGroupsCollapsed}
+            onCheckScope={scopeCheckable ? () => void runCheck(scope) : null}
+            checking={checking}
+            scanning={scanning}
+            batchUpdateCount={batchPlan.count}
+            batchCopyState={batchCopyState}
+            onCopyBatchUpdates={copyBatchUpdates}
           />
 
           <InventoryTable
@@ -619,8 +774,30 @@ function Workspace() {
       </div>
 
       <footer className="footer">
+        {scanDiff && diffSummary && (
+          <span className="footer-diff mono" title={scanDiff.details.join("\n")}>
+            {t("diff.label", { summary: diffSummary })}
+          </span>
+        )}
+        {updates?.appLatest && (
+          <span
+            className="footer-busy mono"
+            title="https://github.com/david0304git/envtally/releases/latest"
+          >
+            {t("footer.appUpdate", { version: updates.appLatest })}
+          </span>
+        )}
         <span className="spacer" />
-        {checking && <span className="footer-busy">{t("footer.checking")}</span>}
+        {checking && (
+          <span className="footer-busy">
+            {checkProgress
+              ? t("footer.checkingProgress", {
+                  done: checkProgress.completed,
+                  total: checkProgress.total,
+                })
+              : t("footer.checking")}
+          </span>
+        )}
         {updates && !checking && (
           <span className="mono">
             {t("footer.checkAt", { time: formatTime(updates.checkedAtMs, lang) })}
@@ -645,7 +822,14 @@ function Workspace() {
               <button
                 type="button"
                 className="btn btn--tiny"
-                onClick={() => void revealInFinder(toast.result.folder)}
+                onClick={() => {
+                  void revealInFinder(toast.result.folder).catch((error) => {
+                    setToast({
+                      kind: "error",
+                      message: error instanceof Error ? error.message : String(error),
+                    });
+                  });
+                }}
               >
                 {t("export.reveal")}
               </button>

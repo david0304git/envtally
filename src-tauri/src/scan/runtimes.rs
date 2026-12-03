@@ -138,12 +138,11 @@ pub fn dotnet() -> Result<Part, String> {
             let (Some(name), Some(version)) = (tokens.next(), tokens.next()) else {
                 continue;
             };
-            let path = tokens
-                .next()
-                .unwrap_or("")
-                .trim_start_matches('[')
-                .trim_end_matches(']')
-                .to_string();
+            let path = line
+                .split_once('[')
+                .and_then(|(_, rest)| rest.rsplit_once(']'))
+                .map(|(inside, _)| inside.trim().to_string())
+                .unwrap_or_default();
             let about = if name.starts_with("Microsoft.AspNetCore") {
                 "ASP.NET Core 執行階段：跑網站與 Web API"
             } else {
@@ -241,7 +240,7 @@ pub fn ruby() -> Result<Part, String> {
         .kind("runtime")
         .at(path_str)
         .about("Ruby 直譯器");
-    if cfg!(target_os = "macos") {
+    if cfg!(target_os = "macos") && origin == crate::scan::builtin_label() {
         ruby_item = ruby_item.note_i18n(
             "macOS 內建；要新版請用 brew install ruby，不要直接替換系統 Ruby",
             "note.ruby.builtin",

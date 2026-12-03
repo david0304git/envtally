@@ -40,7 +40,11 @@ pub fn scan() -> Result<Part, String> {
     let mut part = Part::new();
     let out = sh::run("swift", &["--version"], Duration::from_secs(30))?;
     let text = format!("{}\n{}", out.stdout, out.stderr);
-    let version = parse_swift_version(&text).unwrap_or_else(|| String::from("未知"));
+    let version = match parse_swift_version(&text) {
+        Some(v) => v,
+        None if !out.ok() => return Ok(Part::absent()),
+        None => String::from("未知"),
+    };
     let path = sh::which("swift")
         .map(|p| p.display().to_string())
         .unwrap_or_default();

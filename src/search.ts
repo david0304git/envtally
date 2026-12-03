@@ -24,6 +24,6 @@ export function matchesQuery(
       return false;
     }
     const text = field.toLowerCase();
-    return text.includes(raw) || squash(text).includes(squashed);
+    return text.includes(raw) || (squashed.length > 0 && squash(text).includes(squashed));
   });
 }

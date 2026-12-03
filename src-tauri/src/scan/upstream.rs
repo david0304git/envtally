@@ -8,17 +8,27 @@ pub const TIMEOUT_SECS: u64 = 25;
 
 /// GET 一個 JSON 端點並解析（失敗回傳可讀訊息，不要 panic）。
 pub fn get_json(url: &str) -> Result<serde_json::Value, String> {
+    if !url.starts_with("https://") {
+        return Err(String::from("只允許透過 HTTPS 查詢上游版本"));
+    }
+
+    let timeout_str = TIMEOUT_SECS.to_string();
     let out = sh::run(
         "curl",
         &[
-            "-sS",
+            "-fsS",
             "-L",
+            "--proto",
+            "=https",
+            "--max-redirs",
+            "5",
             "--max-time",
-            &TIMEOUT_SECS.to_string(),
+            &timeout_str,
             "-H",
             "Accept: application/json",
             "-H",
             "User-Agent: envtally",
+            "--",
             url,
         ],
         Duration::from_secs(TIMEOUT_SECS + 10),

@@ -25,6 +25,8 @@ const zhTW: Dict = {
   "shortcut.allScope": "全部（{mod}0）",
 
   "footer.checking": "正在向各上游查詢版本…",
+  "footer.checkingProgress": "正在查詢上游版本…（{done}/{total}）",
+  "footer.appUpdate": "Envtally v{version} 可下載",
   "footer.checkAt": "版本檢查 {time}",
   "footer.scanAt": "掃描 {time}",
   "footer.ecosystems": "{n} 個生態系",
@@ -75,6 +77,9 @@ const zhTW: Dict = {
   "filter.agent": "Agent CLI",
   "groups.collapse": "收合全部分類",
   "groups.expand": "展開全部分類",
+  "toolbar.checkScope": "檢查此分類",
+  "toolbar.copyUpdates": "複製更新指令（{n}）",
+  "toolbar.copyUpdatesTitle": "合併目前畫面所有可更新項目的升級指令（只複製、不執行）",
   "count.items": "{n} 項",
   "count.partial": "{shown} / {total}",
   "count.unchecked": "版本未檢查 · ",
@@ -164,6 +169,41 @@ const zhTW: Dict = {
   "eco.uv.blurb": "Python 套件與工具管理器",
   "eco.choco": "Chocolatey",
   "eco.choco.blurb": "Windows 套件管理器",
+  "eco.winget": "winget",
+  "eco.winget.blurb": "Windows 內建套件管理器",
+
+  "note.cli.gui": "圖形介面程式；執行 --version 會開啟視窗，因此不探測版本",
+  "note.cli.localBin": "使用者自行安裝（~/.local/bin）",
+
+  "src.npmGlobal": "npm 全域",
+  "src.bunGlobal": "bun 全域",
+  "src.macosBuiltin": "macOS 內建",
+  "src.systemBuiltin": "系統內建",
+  "src.systemInstall": "系統安裝",
+  "src.xcodeClt": "Xcode 命令列工具",
+  "src.pythonOrg": "python.org 安裝",
+  "src.framework": "框架安裝",
+  "src.denoInstaller": "Deno 安裝器",
+  "src.bunInstaller": "Bun 安裝器",
+  "src.goInstaller": "Go 安裝器",
+  "src.other": "其他來源",
+  "src.dotnetRuntime": ".NET 執行階段",
+  "src.pythonTagged": "{prefix}（{tag}）",
+
+  "version.unknown": "未知",
+  "headline.commands": "{n} 個指令",
+  "headline.packages": "{n} 個套件",
+
+  "warn.skipMissing": "找不到 {tool}，跳過 {target} 版本檢查",
+  "warn.dotnetEolTarget": ".NET {channel} 已停止支援（EOL），建議移到 {target}",
+  "warn.dotnetEol": ".NET {channel} 已停止支援（EOL）",
+  "warn.cliLimit": "PATH 上的指令超過 {n} 個，只列出前 {n} 個",
+  "warn.goLimit": "GOPATH/bin 有 {total} 個執行檔，只列出前 {max} 個",
+
+  "diff.label": "距上次掃描：{summary}",
+  "diff.added": "+{n} 新增",
+  "diff.removed": "-{n} 移除",
+  "diff.changed": "↑{n} 變更",
 };
 
 const zhCN: Dict = {
@@ -183,6 +223,8 @@ const zhCN: Dict = {
   "shortcut.allScope": "全部（{mod}0）",
 
   "footer.checking": "正在向各上游查询版本…",
+  "footer.checkingProgress": "正在查询上游版本…（{done}/{total}）",
+  "footer.appUpdate": "Envtally v{version} 可下载",
   "footer.checkAt": "版本检查 {time}",
   "footer.scanAt": "扫描 {time}",
   "footer.ecosystems": "{n} 个生态系",
@@ -233,6 +275,9 @@ const zhCN: Dict = {
   "filter.agent": "Agent CLI",
   "groups.collapse": "收合全部分类",
   "groups.expand": "展开全部分类",
+  "toolbar.checkScope": "检查此分类",
+  "toolbar.copyUpdates": "复制更新指令（{n}）",
+  "toolbar.copyUpdatesTitle": "合并当前画面所有可更新项目的升级指令（只复制、不执行）",
   "count.items": "{n} 项",
   "count.partial": "{shown} / {total}",
   "count.unchecked": "版本未检查 · ",
@@ -322,6 +367,41 @@ const zhCN: Dict = {
   "eco.uv.blurb": "Python 包与工具管理器",
   "eco.choco": "Chocolatey",
   "eco.choco.blurb": "Windows 包管理器",
+  "eco.winget": "winget",
+  "eco.winget.blurb": "Windows 内置包管理器",
+
+  "note.cli.gui": "图形界面程序；执行 --version 会打开窗口，因此不探测版本",
+  "note.cli.localBin": "用户自行安装（~/.local/bin）",
+
+  "src.npmGlobal": "npm 全局",
+  "src.bunGlobal": "bun 全局",
+  "src.macosBuiltin": "macOS 内置",
+  "src.systemBuiltin": "系统内置",
+  "src.systemInstall": "系统安装",
+  "src.xcodeClt": "Xcode 命令行工具",
+  "src.pythonOrg": "python.org 安装",
+  "src.framework": "框架安装",
+  "src.denoInstaller": "Deno 安装器",
+  "src.bunInstaller": "Bun 安装器",
+  "src.goInstaller": "Go 安装器",
+  "src.other": "其他来源",
+  "src.dotnetRuntime": ".NET 运行时",
+  "src.pythonTagged": "{prefix}（{tag}）",
+
+  "version.unknown": "未知",
+  "headline.commands": "{n} 个指令",
+  "headline.packages": "{n} 个软件包",
+
+  "warn.skipMissing": "找不到 {tool}，跳过 {target} 版本检查",
+  "warn.dotnetEolTarget": ".NET {channel} 已停止支持（EOL），建议迁移到 {target}",
+  "warn.dotnetEol": ".NET {channel} 已停止支持（EOL）",
+  "warn.cliLimit": "PATH 上的指令超过 {n} 个，只列出前 {n} 个",
+  "warn.goLimit": "GOPATH/bin 有 {total} 个可执行文件，只列出前 {max} 个",
+
+  "diff.label": "距上次扫描：{summary}",
+  "diff.added": "+{n} 新增",
+  "diff.removed": "-{n} 移除",
+  "diff.changed": "↑{n} 变更",
 };
 
 const en: Dict = {
@@ -341,6 +421,8 @@ const en: Dict = {
   "shortcut.allScope": "All ({mod}0)",
 
   "footer.checking": "Asking upstream sources for versions…",
+  "footer.checkingProgress": "Checking upstream versions… ({done}/{total})",
+  "footer.appUpdate": "Envtally v{version} available",
   "footer.checkAt": "Checked {time}",
   "footer.scanAt": "Scanned {time}",
   "footer.ecosystems": "{n} ecosystems",
@@ -391,6 +473,9 @@ const en: Dict = {
   "filter.agent": "AI agents",
   "groups.collapse": "Collapse all",
   "groups.expand": "Expand all",
+  "toolbar.checkScope": "Check this",
+  "toolbar.copyUpdates": "Copy updates ({n})",
+  "toolbar.copyUpdatesTitle": "Copy combined upgrade commands for outdated items in view (read-only)",
   "count.items": "{n} items",
   "count.partial": "{shown} / {total}",
   "count.unchecked": "Not checked · ",
@@ -480,6 +565,41 @@ const en: Dict = {
   "eco.uv.blurb": "Python package and tool manager",
   "eco.choco": "Chocolatey",
   "eco.choco.blurb": "Windows package manager",
+  "eco.winget": "winget",
+  "eco.winget.blurb": "Windows built-in package manager",
+
+  "note.cli.gui": "GUI launcher; running --version opens a window, so version probing is skipped",
+  "note.cli.localBin": "User-installed (~/.local/bin)",
+
+  "src.npmGlobal": "npm global",
+  "src.bunGlobal": "bun global",
+  "src.macosBuiltin": "macOS built-in",
+  "src.systemBuiltin": "System built-in",
+  "src.systemInstall": "System install",
+  "src.xcodeClt": "Xcode Command Line Tools",
+  "src.pythonOrg": "python.org installer",
+  "src.framework": "Framework install",
+  "src.denoInstaller": "Deno installer",
+  "src.bunInstaller": "Bun installer",
+  "src.goInstaller": "Go installer",
+  "src.other": "Other source",
+  "src.dotnetRuntime": ".NET Runtime",
+  "src.pythonTagged": "{prefix} ({tag})",
+
+  "version.unknown": "Unknown",
+  "headline.commands": "{n} commands",
+  "headline.packages": "{n} packages",
+
+  "warn.skipMissing": "{tool} not found; skipping {target} update check",
+  "warn.dotnetEolTarget": ".NET {channel} is EOL; consider upgrading to {target}",
+  "warn.dotnetEol": ".NET {channel} has reached end of life (EOL)",
+  "warn.cliLimit": "More than {n} commands on PATH; showing the first {n}",
+  "warn.goLimit": "{total} binaries in GOPATH/bin; showing the first {max}",
+
+  "diff.label": "Since last scan: {summary}",
+  "diff.added": "+{n} added",
+  "diff.removed": "-{n} removed",
+  "diff.changed": "↑{n} changed",
 };
 
 export const DICTS: Record<Lang, Dict> = {

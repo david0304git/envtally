@@ -14,6 +14,14 @@ interface Props {
   /// 只有「全部」檢視才顯示收合控制；其他檢視傳 null
   onToggleGroups: (() => void) | null;
   allGroupsCollapsed: boolean;
+  /// 停在單一可檢查分類時提供「只檢查此分類」；其餘傳 null
+  onCheckScope: (() => void) | null;
+  checking: boolean;
+  scanning: boolean;
+  /// 目前畫面裡有更新指令的過期項目數（> 0 時顯示批次複製按鈕）
+  batchUpdateCount: number;
+  batchCopyState: "idle" | "ok" | "error";
+  onCopyBatchUpdates: () => void;
 }
 
 export default function Toolbar({
@@ -27,6 +35,12 @@ export default function Toolbar({
   checkedAt,
   onToggleGroups,
   allGroupsCollapsed,
+  onCheckScope,
+  checking,
+  scanning,
+  batchUpdateCount,
+  batchCopyState,
+  onCopyBatchUpdates,
 }: Props) {
   const t = useT();
 
@@ -82,6 +96,34 @@ export default function Toolbar({
       {onToggleGroups && (
         <button type="button" className="btn btn--ghost" onClick={onToggleGroups}>
           {allGroupsCollapsed ? t("groups.expand") : t("groups.collapse")}
+        </button>
+      )}
+
+      {onCheckScope && (
+        <button
+          type="button"
+          className="btn btn--ghost"
+          data-action="check-scope"
+          onClick={onCheckScope}
+          disabled={checking || scanning}
+        >
+          {checking ? t("chrome.checking") : t("toolbar.checkScope")}
+        </button>
+      )}
+
+      {batchUpdateCount > 0 && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--amber"
+          data-action="copy-batch"
+          onClick={onCopyBatchUpdates}
+          title={t("toolbar.copyUpdatesTitle")}
+        >
+          {batchCopyState === "ok"
+            ? t("insp.copied")
+            : batchCopyState === "error"
+              ? t("insp.manual")
+              : t("toolbar.copyUpdates", { n: batchUpdateCount })}
         </button>
       )}
 

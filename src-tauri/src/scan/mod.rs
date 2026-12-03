@@ -14,6 +14,7 @@ pub mod swift;
 pub mod system;
 pub mod upstream;
 pub mod updates;
+pub mod winget;
 
 use crate::models::{Ecosystem, Inventory, Item};
 use crate::sh;
@@ -116,7 +117,7 @@ fn group_headline(items: &[crate::models::Item]) -> String {
         if version.is_empty() || version == "—" || version == "未知" {
             continue;
         }
-        if !versions.iter().any(|known| *known == version) {
+        if !versions.contains(&version) {
             versions.push(version);
         }
     }
@@ -169,8 +170,16 @@ pub fn origin_for(path: &str) -> &'static str {
         "Go 安裝器"
     } else if path.contains("/.nvm/") {
         "nvm"
-    } else if path.starts_with("/usr/local/") {
-        "其他來源"
+    } else if path.contains("/.pyenv/") {
+        "pyenv"
+    } else if path.contains("/.rbenv/") {
+        "rbenv"
+    } else if path.contains("/mise/") {
+        "mise"
+    } else if path.contains("/.asdf/") {
+        "asdf"
+    } else if path.contains("/fnm/") {
+        "fnm"
     } else {
         "其他來源"
     }
@@ -181,6 +190,7 @@ fn specs() -> Vec<(&'static str, &'static str, &'static str, ScanFn, bool)> {
     vec![
         ("brew", "Homebrew", "formula 與 cask", brew::scan, true),
         ("choco", "Chocolatey", "Windows 套件管理器", choco::scan, true),
+        ("winget", "winget", "Windows 內建套件管理器", winget::scan, false),
         ("python", "Python", "pip 套件與直譯器", python::scan, true),
         ("node", "Node.js", "nvm 版本與全域 npm", node::scan, true),
         ("rust", "Rust", "rustup toolchain 與 cargo bin", rust::scan, true),
@@ -299,15 +309,10 @@ fn machine() -> (String, String, String, String) {
     (host, os, arch, model)
 }
 
-/// 並行掃描所有生態系。
-/// 標記 AI／Agent CLI，並補上對應的更新指令（只顯示、不執行）
+/// 標記 AI／Agent CLI
 fn mark_agent_cli(item: &mut crate::models::Item) {
-    if !agents::is_agent_cli(&item.name) {
-        return;
-    }
-    item.agent = true;
-    if item.update_command.is_some() {
-        return;
+    if agents::is_agent_cli(&item.name) {
+        item.agent = true;
     }
 }
 

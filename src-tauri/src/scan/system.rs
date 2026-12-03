@@ -49,7 +49,7 @@ pub fn scan() -> Result<Part, String> {
         let origin = origin_for(&path_str);
 
         let program_path = path.display().to_string();
-        let mut item = match sh::run(&program_path, args, Duration::from_secs(15)) {
+        let item = match sh::run(&program_path, args, Duration::from_secs(15)) {
             Ok(out) => {
                 let text = format!("{}\n{}", out.stdout, out.stderr);
                 let version = pick_version(&text).unwrap_or_else(|| String::from("未知"));

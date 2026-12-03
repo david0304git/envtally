@@ -123,9 +123,16 @@ pub fn search_dirs() -> &'static Vec<PathBuf> {
         }
         dirs.extend([
             format!("{h}/.local/bin"),
+            format!("{h}/.local/share/mise/shims"),
+            format!("{h}/.asdf/shims"),
+            format!("{h}/.pyenv/shims"),
+            format!("{h}/.rbenv/shims"),
+            format!("{h}/.fnm/current/bin"),
             format!("{h}/.cargo/bin"),
             format!("{h}/.bun/bin"),
+            format!("{h}/.deno/bin"),
             format!("{h}/.volta/bin"),
+            format!("{h}/go/bin"),
             String::from("/opt/homebrew/bin"),
             String::from("/opt/homebrew/sbin"),
             String::from("/usr/local/bin"),
@@ -196,15 +203,28 @@ fn is_batch_file(path: &Path) -> bool {
             .unwrap_or(false)
 }
 
+#[cfg(unix)]
+fn is_executable_file(path: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(path)
+        .map(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
+}
+
+#[cfg(not(unix))]
+fn is_executable_file(path: &Path) -> bool {
+    path.is_file()
+}
+
 pub fn which(program: &str) -> Option<PathBuf> {
     if program.contains('/') || (cfg!(windows) && program.contains('\\')) {
         let p = PathBuf::from(program);
-        return if p.is_file() { Some(p) } else { None };
+        return if is_executable_file(&p) { Some(p) } else { None };
     }
     for dir in search_dirs() {
         for name in candidate_names(program) {
             let candidate = dir.join(&name);
-            if candidate.is_file() {
+            if is_executable_file(&candidate) {
                 return Some(candidate);
             }
         }
@@ -277,7 +297,12 @@ pub fn run(program: &str, args: &[&str], timeout: Duration) -> Result<CmdResult,
                 hide_console(&mut kill);
                 let _ = kill.output();
             } else {
-                let _ = Command::new("/bin/kill")
+                let kill_bin = if Path::new("/bin/kill").is_file() {
+                    "/bin/kill"
+                } else {
+                    "kill"
+                };
+                let _ = Command::new(kill_bin)
                     .args(["-9", &pid.to_string()])
                     .output();
             }

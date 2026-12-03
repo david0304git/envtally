@@ -1,8 +1,9 @@
-use crate::models::{Patch, Updates};
+use crate::models::{Patch, UpdateProgress, Updates};
 use crate::scan::{first_line, now_ms, pick_version, python, runtimes, upstream, version_key};
 use crate::sh;
 use serde::Deserialize;
 use std::collections::BTreeMap;
+use std::sync::mpsc;
 use std::time::Duration;
 
 #[derive(Deserialize)]
@@ -52,41 +53,114 @@ impl EcoCheck {
     }
 }
 
-pub fn check() -> Updates {
-    let results = std::thread::scope(|scope| {
-        let handles = vec![
-            scope.spawn(brew),
-            scope.spawn(node),
-            scope.spawn(python_check),
-            scope.spawn(rustup),
-            scope.spawn(java),
-            scope.spawn(dotnet),
-            scope.spawn(php),
-            scope.spawn(ruby),
-        ];
-        handles
-            .into_iter()
-            .map(|h| h.join())
-            .collect::<Vec<_>>()
-    });
+type CheckFn = fn() -> EcoCheck;
 
+fn all_checkers() -> &'static [(&'static str, CheckFn)] {
+    &[
+        ("brew", brew),
+        ("choco", choco),
+        ("node", node),
+        ("python", python_check),
+        ("rust", rustup),
+        ("java", java),
+        ("dotnet", dotnet),
+        ("php", php),
+        ("ruby", ruby),
+    ]
+}
+
+#[cfg(test)]
+pub fn check() -> Updates {
+    check_with_progress(None, |_| {})
+}
+
+/// 順帶確認 Envtally 本身在 GitHub Releases 是否有新版（靜默失敗，不產生警告）。
+fn check_app_release() -> Option<String> {
+    let value =
+        upstream::get_json("https://api.github.com/repos/david0304git/envtally/releases/latest")
+            .ok()?;
+    let latest = value
+        .get("tag_name")
+        .and_then(|v| v.as_str())
+        .map(|tag| tag.trim_start_matches('v').trim().to_string())
+        .filter(|text| !text.is_empty())?;
+    let current = env!("CARGO_PKG_VERSION");
+    if is_newer(&latest, current) {
+        Some(latest)
+    } else {
+        None
+    }
+}
+
+/// 並行檢查上游版本；每完成一個生態系就立刻透過 `on_progress` 回報，
+/// 讓前端不用等最慢的那個（例如 pip / brew）就能逐步更新畫面。
+/// 若 `ecosystems` 為 `Some`，只檢查指定的分類。
+pub fn check_with_progress<F>(ecosystems: Option<&[String]>, mut on_progress: F) -> Updates
+where
+    F: FnMut(UpdateProgress),
+{
+    let selected: Vec<(&'static str, CheckFn)> = all_checkers()
+        .iter()
+        .copied()
+        .filter(|(id, _)| {
+            ecosystems
+                .map(|filter| filter.iter().any(|wanted| wanted == id))
+                .unwrap_or(true)
+        })
+        .collect();
+
+    let total = selected.len();
+    let check_self = ecosystems.is_none();
     let mut updates = Updates {
         checked_at_ms: now_ms(),
         checked_ecosystems: Vec::new(),
         patches: Vec::new(),
         warnings: Vec::new(),
+        app_latest: None,
     };
 
-    for result in results {
-        let Ok(check) = result else {
-            continue;
-        };
-        updates.warnings.extend(check.warnings);
-        if check.ok {
-            updates.checked_ecosystems.push(check.eco.to_string());
-            updates.patches.extend(check.patches);
-        }
+    if total == 0 {
+        return updates;
     }
+
+    let (tx, rx) = mpsc::channel::<EcoCheck>();
+    std::thread::scope(|scope| {
+        let app_handle = check_self.then(|| scope.spawn(check_app_release));
+        for (_, runner) in selected {
+            let sender = tx.clone();
+            scope.spawn(move || {
+                let result = runner();
+                let _ = sender.send(result);
+            });
+        }
+        drop(tx);
+
+        for (index, result) in rx.into_iter().enumerate() {
+            let completed = index + 1;
+            let progress = UpdateProgress {
+                ecosystem: result.eco.to_string(),
+                ok: result.ok,
+                patches: result.patches.clone(),
+                warnings: result.warnings.clone(),
+                completed,
+                total,
+            };
+            updates.warnings.extend(result.warnings);
+            if result.ok {
+                updates.checked_ecosystems.push(result.eco.to_string());
+                updates.patches.extend(result.patches);
+            }
+            on_progress(progress);
+        }
+
+        if let Some(handle) = app_handle {
+            if let Ok(latest) = handle.join() {
+                updates.app_latest = latest;
+            }
+        }
+    });
+
+    updates.checked_at_ms = now_ms();
     updates
 }
 
@@ -139,6 +213,59 @@ fn brew() -> EcoCheck {
     check
 }
 
+/// 解析 `choco outdated -r` 的輸出（每行 `name|current|available|pinned`）
+fn parse_choco_outdated(text: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let mut parts = line.trim().split('|');
+        let (Some(name), Some(current), Some(available)) =
+            (parts.next(), parts.next(), parts.next())
+        else {
+            continue;
+        };
+        let name = name.trim();
+        let current = current.trim();
+        let available = available.trim();
+        if name.is_empty() || available.is_empty() || available == current {
+            continue;
+        }
+        out.push((name.to_string(), available.to_string()));
+    }
+    out
+}
+
+fn choco() -> EcoCheck {
+    let mut check = EcoCheck::new("choco");
+    if !sh::exists("choco") {
+        return check;
+    }
+
+    // `choco outdated -r` 有過期套件時回傳碼可能是 2（Chocolatey v2）或 0
+    match sh::run("choco", &["outdated", "-r"], Duration::from_secs(240)) {
+        Ok(out) if out.code == Some(0) || out.code == Some(2) => {
+            for (name, latest) in parse_choco_outdated(&out.stdout) {
+                let item_name = if name.eq_ignore_ascii_case("chocolatey") {
+                    "choco"
+                } else {
+                    name.as_str()
+                };
+                check.patches.push(Patch {
+                    key: format!("choco|Chocolatey|{item_name}"),
+                    latest,
+                });
+            }
+            check.ok = true;
+        }
+        Ok(out) => check
+            .warnings
+            .push(format!("choco outdated 失敗：{}", first_line(out.text()))),
+        Err(e) => check
+            .warnings
+            .push(format!("choco outdated 失敗：{e}")),
+    }
+    check
+}
+
 fn node() -> EcoCheck {
     let mut check = EcoCheck::new("node");
     if !sh::exists("npm") {
@@ -149,7 +276,15 @@ fn node() -> EcoCheck {
     match sh::run("npm", &["outdated", "-g", "--json"], Duration::from_secs(240)) {
         Ok(out) => {
             let text = out.stdout.trim();
-            if text.is_empty() || text == "{}" {
+            if text.is_empty() {
+                if out.ok() {
+                    check.ok = true;
+                } else {
+                    check
+                        .warnings
+                        .push(format!("npm outdated 失敗：{}", first_line(out.text())));
+                }
+            } else if text == "{}" {
                 check.ok = true;
             } else {
                 match serde_json::from_str::<BTreeMap<String, NpmRow>>(text) {
@@ -349,7 +484,7 @@ fn java() -> EcoCheck {
     let installed = item.version.clone();
     let key = item.key.clone();
     let major = installed.split('.').next().unwrap_or_default().to_string();
-    if major.is_empty() {
+    if major.is_empty() || !major.chars().all(|c| c.is_ascii_digit()) {
         check.warnings.push(String::from("Java 版本格式無法解析，跳過版本檢查"));
         return check;
     }
@@ -623,5 +758,28 @@ mod tests {
         let (recognised, updates) = parse_rustup_check(text);
         assert!(!recognised);
         assert!(updates.is_empty());
+    }
+
+    #[test]
+    fn parses_choco_outdated_lines() {
+        let text = "git|2.47.0|2.47.1|false\nchocolatey|2.4.0|2.5.1|false\nsame|1.0.0|1.0.0|false\n";
+        let parsed = super::parse_choco_outdated(text);
+        assert_eq!(
+            parsed,
+            vec![
+                (String::from("git"), String::from("2.47.1")),
+                (String::from("chocolatey"), String::from("2.5.1")),
+            ]
+        );
+    }
+
+    #[test]
+    fn scoped_check_with_unknown_ecosystem_emits_nothing() {
+        let mut events = 0usize;
+        let filter = vec![String::from("nonexistent")];
+        let result = super::check_with_progress(Some(&filter), |_| events += 1);
+        assert_eq!(events, 0);
+        assert!(result.checked_ecosystems.is_empty());
+        assert!(result.patches.is_empty());
     }
 }

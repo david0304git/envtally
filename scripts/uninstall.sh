@@ -13,7 +13,7 @@
 set -uo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUNDLE_ID="io.lutszhong.envtally"
+BUNDLE_ID="io.github.david0304git.envtally"
 APP="$PROJECT_DIR/src-tauri/target/release/bundle/macos/Envtally.app"
 
 WITH_CACHES=0
