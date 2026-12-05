@@ -33,15 +33,31 @@
           Envtally
         </a>
         <div class="topbar__right">
-          <a class="btn btn--sm" href="/">返回首頁</a>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="zh-TW">繁中</option>
+            <option value="zh-CN">简中</option>
+            <option value="en">EN</option>
+          </select>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="切換外觀" title="切換外觀">
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none">
+              <circle cx="7" cy="7" r="3.1" stroke="currentColor" stroke-width="1.3" />
+              <g stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                <path
+                  d="M7 1.2v1.5M7 11.3v1.5M1.2 7h1.5M11.3 7h1.5M2.9 2.9l1.1 1.1M10 10l1.1 1.1M11.1 2.9L10 4M4 10l-1.1 1.1"
+                />
+              </g>
+            </svg>
+          </button>
+          <a class="btn btn--sm" href="/" data-i18n="backHome">返回首頁</a>
         </div>
       </div>
     </header>
 
     <main>
       <div class="wrap">
-        <article class="legal-page">
-          <h1>隱私權政策（Privacy Policy）</h1>
+        <!-- 繁體中文 -->
+        <article class="legal-page" data-lang="zh-TW">
+          <h1>隱私權政策</h1>
           <p class="legal-page__meta">最後更新日期：2026-12-05 · 適用網域：envtally.org</p>
 
           <h2>1. Envtally 桌面應用程式（100% 無遙測）</h2>
@@ -86,6 +102,100 @@
             與維護者聯繫。
           </p>
         </article>
+
+        <!-- 简体中文 -->
+        <article class="legal-page" data-lang="zh-CN" hidden>
+          <h1>隐私政策</h1>
+          <p class="legal-page__meta">最后更新日期：2026-12-05 · 适用域名：envtally.org</p>
+
+          <h2>1. Envtally 桌面应用程序（100% 无遥测）</h2>
+          <p>
+            Envtally 桌面应用程序（macOS / Windows）完全在本地运行，<strong>不要求账号、不收集个人数据、不包含任何广告或遥测追踪</strong>。
+            本地扫描全程离线进行；仅在你主动点击「检查更新」时，程序才会通过 HTTPS 查询公开的软件包上游 API（如 Homebrew、PyPI、npm 等）以比对最新版本。
+          </p>
+
+          <h2>2. 官方网站（envtally.org）与托管服务</h2>
+          <p>
+            本网站托管于 Cloudflare Pages。当你浏览本网站时，Cloudflare 可能会基于网络安全与连接性能记录基本访问信息（例如 IP 地址、浏览器类型与请求时间），并由本网站在你的浏览器 <code>localStorage</code> 中保存外观主题（浅色／深色）与语言偏好。
+          </p>
+          <p>
+            此外，本网站首页会向 GitHub 公开 API（<code>api.github.com</code>）读取最新的发行版本与下载链接。
+          </p>
+
+          <h2>3. 第三方广告与 Cookie（Google AdSense）</h2>
+          <p>
+            为了支持开源项目的域名与维护费用，本网站（envtally.org）可能会使用 <strong>Google AdSense</strong> 等第三方广告服务来展示广告：
+          </p>
+          <ul>
+            <li>第三方供应商（包括 Google）会使用 Cookie，根据你先前访问本网站或其他网站的记录来投放广告。</li>
+            <li>Google 使用广告 Cookie 可让 Google 及其合作伙伴根据你访问本网站及／或互联网上其他网站的记录，向你投放合适的广告。</li>
+            <li>
+              你可以前往
+              <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 广告设置</a>
+              选择停用个性化广告，或前往
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>
+              管理第三方供应商的个性化广告 Cookie。
+            </li>
+          </ul>
+
+          <h2>4. 外部链接</h2>
+          <p>
+            本网站包含指向 GitHub、GitHub Releases 与 GitHub Sponsors 等外部网站的链接。这些外部网站有各自独立的隐私政策，本网站不对其内容或隐私实践负责。
+          </p>
+
+          <h2>5. 联系方式</h2>
+          <p>
+            如果你对本隐私政策有任何疑问，欢迎通过
+            <a href="https://github.com/david0304git/envtally/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
+            与维护者联系。
+          </p>
+        </article>
+
+        <!-- English -->
+        <article class="legal-page" data-lang="en" hidden>
+          <h1>Privacy Policy</h1>
+          <p class="legal-page__meta">Last updated: 2026-12-05 · Applies to: envtally.org</p>
+
+          <h2>1. Envtally Desktop App (100% Telemetry-Free)</h2>
+          <p>
+            The Envtally desktop application (macOS / Windows) runs entirely locally on your machine. It <strong>requires no account, collects no personal data, and contains no ads or telemetry</strong>.
+            Local scans are 100% offline. Network requests occur only when you explicitly click “Check updates”, querying public upstream package registries (such as Homebrew, PyPI, and npm) over HTTPS.
+          </p>
+
+          <h2>2. Website (envtally.org) &amp; Hosting</h2>
+          <p>
+            This website is hosted on Cloudflare Pages. When you visit this site, Cloudflare may log standard network and security metadata (such as IP address, browser user agent, and request timestamps). Your theme (light/dark) and language preferences are stored locally in your browser via <code>localStorage</code>.
+          </p>
+          <p>
+            The homepage also fetches the latest release metadata and download links from the public GitHub API (<code>api.github.com</code>).
+          </p>
+
+          <h2>3. Third-Party Advertising &amp; Cookies (Google AdSense)</h2>
+          <p>
+            To help cover domain and maintenance costs for this open-source project, this website (envtally.org) may display advertisements provided by <strong>Google AdSense</strong> and other third-party ad networks:
+          </p>
+          <ul>
+            <li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li>
+            <li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
+            <li>
+              You may opt out of personalized advertising by visiting
+              <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>,
+              or manage third-party personalized advertising cookies at
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
+            </li>
+          </ul>
+
+          <h2>4. External Links</h2>
+          <p>
+            This website contains links to external services such as GitHub, GitHub Releases, and GitHub Sponsors. Those third-party sites operate under their own privacy policies, and we are not responsible for their content or privacy practices.
+          </p>
+
+          <h2>5. Contact</h2>
+          <p>
+            If you have any questions about this Privacy Policy, please reach out via
+            <a href="https://github.com/david0304git/envtally/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
+          </p>
+        </article>
       </div>
     </main>
 
@@ -95,9 +205,11 @@
         <span class="dot-sep">·</span>
         <span>MIT License</span>
         <span class="spacer"></span>
-        <a href="/">返回首頁</a>
+        <a href="/" data-i18n="backHome">返回首頁</a>
         <a href="https://github.com/david0304git/envtally" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </footer>
+
+    <script src="privacy.js"></script>
   </body>
 </html>

@@ -30,5 +30,8 @@
 /main.js
   Cache-Control: public, max-age=3600
 
+/privacy.js
+  Cache-Control: public, max-age=3600
+
 /*.mp4
   Cache-Control: public, max-age=604800
