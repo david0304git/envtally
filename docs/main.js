@@ -305,12 +305,13 @@ function initCopyVerify() {
 
 const REVEAL_GROUPS = [
   [".section-head", 0],
+  [".dl-card", 85],
+  [".verify-box", 70],
+  [".promo-stage", 60],
   [".cols .col", 80],
   [".section-pad > .plate-panel", 60],
   [".readonly", 50],
   [".checks li", 50],
-  [".install .card", 85],
-  [".verify-box", 70],
   [".limits p", 45],
   ["footer .footer__inner", 60],
 ];

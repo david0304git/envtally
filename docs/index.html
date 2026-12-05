@@ -34,10 +34,12 @@
           Envtally
         </a>
         <nav class="nav" aria-label="主導覽">
+          <a href="#top">簡介</a>
+          <a href="#download">下載</a>
+          <a href="#promo">宣傳影片</a>
           <a href="#features">功能</a>
           <a href="#categories">19 分類</a>
           <a href="#readonly">唯讀原則</a>
-          <a href="#install">安裝與校驗</a>
         </nav>
         <div class="topbar__right">
           <a
@@ -70,6 +72,7 @@
     </header>
 
     <main id="top">
+      <!-- 第一部分：產品介紹與互動介面預覽 -->
       <div class="hero-band">
         <div class="wrap hero">
           <div class="hero__copy">
@@ -83,36 +86,22 @@
               Envtally 並行掃描 19 個分類的本機環境與套件——從 Homebrew、winget、Python、Node.js、Rust，
               到你早就忘記裝過的 CLI 與 Agent CLI。支援串流版本比對、一鍵複製批次升級指令與重建匯出。
             </p>
-            <div class="hero__actions hero-stagger" id="download">
-              <a
-                class="btn btn--primary"
-                id="dl-mac"
-                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_aarch64.dmg"
-              >
-                macOS Apple Silicon
-                <span class="kbd">.dmg</span>
+            <div class="hero__actions hero-stagger">
+              <a class="btn btn--primary" href="#download">
+                立即下載
+                <span class="kbd">macOS / Win</span>
               </a>
-              <a
-                class="btn"
-                id="dl-mac-x64"
-                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64.dmg"
-              >
-                macOS Intel
-                <span class="kbd">.dmg</span>
-              </a>
-              <a
-                class="btn"
-                id="dl-win"
-                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64-setup.exe"
-              >
-                Windows x64
-                <span class="kbd">.exe</span>
+              <a class="btn" href="#promo">
+                <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
+                  <path d="M3.5 2.4 L11.5 7 L3.5 11.6 Z" />
+                </svg>
+                觀看 1 分鐘影片
               </a>
             </div>
             <p class="hero__meta hero-stagger">
-              <span>macOS 11+ / Windows 10+</span>
+              <span>19 個生態系並行盤點</span>
               <span>免帳號、無遙測</span>
-              <span><a href="#verify" class="meta-link">附 SHA-256 校驗碼</a></span>
+              <span>支援繁中 / 簡中 / English</span>
             </p>
           </div>
 
@@ -201,6 +190,166 @@
           </div>
         </div>
       </div>
+
+      <!-- 第二部分：全新設計的下載與安裝校驗專區 -->
+      <section id="download" class="dl-section">
+        <div class="wrap section-pad">
+          <div class="section-head section-head--split">
+            <div>
+              <h2>下載 Envtally</h2>
+              <p id="install-version">目前版本 v0.4.1 · 免費開源、免帳號、附 SHA-256 校驗</p>
+            </div>
+            <a
+              class="btn btn--sm btn--ghost"
+              href="https://github.com/david0304git/envtally/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              所有發行檔案（GitHub Releases） →
+            </a>
+          </div>
+
+          <div class="dl-grid">
+            <article class="dl-card dl-card--featured">
+              <div class="dl-card__top">
+                <div class="dl-card__brand">
+                  <span class="dl-card__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+                      <path
+                        d="M14.2 9.5c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 .9 8 .7 1 1.4 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.6.6 2.6.6 1.1 0 1.8-1 2.4-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2-.8-2-3zM12 3.4c.6-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.6-.8 2.5.9.1 1.8-.4 2.4-1.1z"
+                      />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3>macOS</h3>
+                    <span class="dl-card__arch mono">Apple Silicon · M1–M4</span>
+                  </div>
+                </div>
+                <span class="dl-badge dl-badge--amber">推薦</span>
+              </div>
+              <p class="dl-card__desc">原生 arm64 編譯，支援 macOS 11 以上。開啟後拖入「應用程式」，首次請右鍵點「打開」。</p>
+              <a
+                class="btn btn--primary dl-card__btn"
+                id="dl-mac"
+                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_aarch64.dmg"
+              >
+                <span>下載 Apple Silicon 版</span>
+                <span class="kbd">.dmg</span>
+              </a>
+            </article>
+
+            <article class="dl-card">
+              <div class="dl-card__top">
+                <div class="dl-card__brand">
+                  <span class="dl-card__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+                      <path
+                        d="M14.2 9.5c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 .9 8 .7 1 1.4 2 2.5 2 1 0 1.4-.6 2.6-.6 1.2 0 1.6.6 2.6.6 1.1 0 1.8-1 2.4-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2-.8-2-3zM12 3.4c.6-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.6-.8 2.5.9.1 1.8-.4 2.4-1.1z"
+                      />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3>macOS</h3>
+                    <span class="dl-card__arch mono">Intel · x86_64</span>
+                  </div>
+                </div>
+                <span class="dl-badge">Intel Mac</span>
+              </div>
+              <p class="dl-card__desc">專為 Intel 處理器 Mac 建置，支援 macOS 11 以上。同樣未經商業公證，首次請右鍵點「打開」。</p>
+              <a
+                class="btn dl-card__btn"
+                id="dl-mac-x64"
+                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64.dmg"
+              >
+                <span>下載 Intel 版</span>
+                <span class="kbd">.dmg</span>
+              </a>
+            </article>
+
+            <article class="dl-card">
+              <div class="dl-card__top">
+                <div class="dl-card__brand">
+                  <span class="dl-card__icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                      <path d="M0 2.3 L6.8 1.4 V7.6 H0 Z M7.7 1.2 L16 0 V7.6 H7.7 Z M0 8.4 H6.8 V14.6 L0 13.7 Z M7.7 8.4 H16 V16 L7.7 14.8 Z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3>Windows</h3>
+                    <span class="dl-card__arch mono">Windows 10 / 11 · x64</span>
+                  </div>
+                </div>
+                <span class="dl-badge">winget / choco</span>
+              </div>
+              <p class="dl-card__desc">提供安裝精靈（setup.exe）與 MSI。若跳出 SmartScreen，點「更多資訊 → 仍要執行」即可。</p>
+              <a
+                class="btn dl-card__btn"
+                id="dl-win"
+                href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64-setup.exe"
+              >
+                <span>下載 Windows 版</span>
+                <span class="kbd">.exe</span>
+              </a>
+            </article>
+          </div>
+
+          <div class="verify-box" id="verify">
+            <div class="verify-box__head">
+              <div>
+                <h3>SHA-256 檔案完整性校驗</h3>
+                <p>每個正式 Release 皆由 GitHub Actions 自動產出 <code>SHA256SUMS.txt</code>，下載後可立即比對雜湊值。</p>
+              </div>
+              <a
+                class="btn btn--sm"
+                id="dl-sha256"
+                href="https://github.com/david0304git/envtally/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                查看 SHA256SUMS.txt
+              </a>
+            </div>
+            <div class="code-row">
+              <code id="verify-cmd">shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code>
+              <button type="button" class="btn btn--sm" id="copy-verify">複製指令</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第三部分：1 分鐘產品宣傳影片 -->
+      <section id="promo">
+        <div class="wrap section-pad">
+          <div class="section-head">
+            <h2>1 分鐘認識 Envtally</h2>
+            <p>從 19 分類盤點、串流檢查更新到一鍵匯出重建清單</p>
+          </div>
+          <div class="promo-stage">
+            <div class="promo-stage__bar">
+              <span class="lights" aria-hidden="true">
+                <i class="light light--r"></i>
+                <i class="light light--y"></i>
+                <i class="light light--g"></i>
+              </span>
+              <span class="promo-stage__label">Envtally Promo · 60 秒導覽</span>
+              <span class="promo-stage__spec mono">1080p · H.264</span>
+            </div>
+            <div class="promo-stage__frame">
+              <video
+                class="promo-video"
+                controls
+                playsinline
+                preload="metadata"
+                aria-label="Envtally 1 分鐘功能介紹影片"
+              >
+                <source src="envtally-promo.mp4" type="video/mp4" />
+                你的瀏覽器不支援內嵌影片，請直接下載
+                <a href="envtally-promo.mp4">envtally-promo.mp4</a>。
+              </video>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section id="features">
         <div class="wrap section-pad">
@@ -322,61 +471,6 @@
               <li>本機掃描全程離線；僅在按下「檢查更新」時連線公開 HTTPS API</li>
               <li>免帳號、無遙測、無背景常駐，採 MIT 授權完全公開原始碼</li>
             </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="install">
-        <div class="wrap section-pad">
-          <div class="section-head">
-            <h2>安裝與校驗</h2>
-            <p id="install-version">目前版本 v0.4.1</p>
-          </div>
-          <div class="install">
-            <div class="card">
-              <h3>macOS <span class="os">Apple Silicon &amp; Intel · 11+</span></h3>
-              <ol>
-                <li>依架構下載對應的 <code>aarch64.dmg</code> 或 <code>x64.dmg</code></li>
-                <li>開啟後將 Envtally 拖進「應用程式」資料夾</li>
-                <li>首次開啟：右鍵點 App →「打開」</li>
-              </ol>
-              <div class="note">
-                採 ad-hoc 簽章、尚未商業公證，首次開啟會出現「無法驗證開發者」，右鍵選擇打開即可。
-              </div>
-            </div>
-            <div class="card">
-              <h3>Windows <span class="os">x64 · 10+</span></h3>
-              <ol>
-                <li>下載 <code>x64-setup.exe</code>（安裝精靈）或 <code>.msi</code></li>
-                <li>執行安裝並啟動 Envtally</li>
-                <li>若出現 SmartScreen 提示：點「更多資訊」→「仍要執行」</li>
-              </ol>
-              <div class="note">
-                未含商業 Authenticode 簽章。支援自動偵測 <code>winget</code> 與 <code>Chocolatey</code>。
-              </div>
-            </div>
-          </div>
-
-          <div class="verify-box" id="verify">
-            <div class="verify-box__head">
-              <div>
-                <h3>SHA-256 檔案完整性校驗</h3>
-                <p>每個正式 Release 皆由 GitHub Actions 自動產出 <code>SHA256SUMS.txt</code>，下載後可立即比對雜湊值。</p>
-              </div>
-              <a
-                class="btn btn--sm"
-                id="dl-sha256"
-                href="https://github.com/david0304git/envtally/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                查看 SHA256SUMS.txt
-              </a>
-            </div>
-            <div class="code-row">
-              <code id="verify-cmd">shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code>
-              <button type="button" class="btn btn--sm" id="copy-verify">複製指令</button>
-            </div>
           </div>
         </div>
       </section>
