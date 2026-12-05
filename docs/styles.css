@@ -1447,3 +1447,51 @@ html.theme-fade *::after {
     min-width: 0;
   }
 }
+
+/* ── 隱私權政策頁 ───────────────────────────────────────── */
+
+.legal-page {
+  max-width: 760px;
+  padding: 56px 0 72px;
+}
+
+.legal-page h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3.6vw, 34px);
+  letter-spacing: -0.025em;
+}
+
+.legal-page__meta {
+  margin: 0 0 32px;
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+
+.legal-page h2 {
+  margin: 28px 0 10px;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+
+.legal-page p,
+.legal-page li {
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.legal-page ul {
+  margin: 8px 0 16px;
+  padding-left: 20px;
+}
+
+.legal-page a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rule);
+}
+
+.legal-page a:hover {
+  text-decoration-color: var(--amber);
+}

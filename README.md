@@ -1,6 +1,6 @@
 # Envtally
 
-> **Website**: https://david0304git.github.io/envtally/ · **Downloads**: [GitHub Releases](https://github.com/david0304git/envtally/releases/latest) (macOS Apple Silicon & Intel / Windows x64)
+> **Website**: https://envtally.org · **Downloads**: [GitHub Releases](https://github.com/david0304git/envtally/releases/latest) (macOS Apple Silicon & Intel / Windows x64)
 
 A fast, **read-only** desktop inventory for your local development environments, package managers, and CLI tools — built with Tauri v2, Rust, and React.
 
