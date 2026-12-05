@@ -33,22 +33,27 @@
           </svg>
           Envtally
         </a>
-        <nav class="nav" aria-label="主導覽">
-          <a href="#top">簡介</a>
-          <a href="#download">下載</a>
-          <a href="#promo">宣傳影片</a>
-          <a href="#features">功能</a>
-          <a href="#categories">19 分類</a>
-          <a href="#readonly">唯讀原則</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="#top" data-i18n="nav.intro">簡介</a>
+          <a href="#download" data-i18n="nav.download">下載</a>
+          <a href="#promo" data-i18n="nav.promo">宣傳影片</a>
+          <a href="#features" data-i18n="nav.features">功能</a>
+          <a href="#categories" data-i18n="nav.categories">19 分類</a>
+          <a href="#readonly" data-i18n="nav.readonly">唯讀原則</a>
         </nav>
         <div class="topbar__right">
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="zh-TW">繁中</option>
+            <option value="zh-CN">简中</option>
+            <option value="en">EN</option>
+          </select>
           <a
             class="icon-btn"
             href="https://github.com/david0304git/envtally"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GitHub 原始碼"
-            title="GitHub 原始碼"
+            aria-label="GitHub"
+            title="GitHub"
           >
             <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
               <path
@@ -66,7 +71,7 @@
               </g>
             </svg>
           </button>
-          <a class="btn btn--sm btn--primary" href="#download">下載</a>
+          <a class="btn btn--sm btn--primary" href="#download" data-i18n="nav.download">下載</a>
         </div>
       </div>
     </header>
@@ -79,33 +84,36 @@
             <div class="eyebrow hero-stagger">
               <span class="eyebrow__dot" aria-hidden="true"></span>
               <span class="mono" id="version-label">v0.4.1</span>
-              <span>MIT 開源 · 100% 唯讀</span>
+              <span data-i18n="hero.eyebrow">MIT 開源 · 100% 唯讀</span>
             </div>
-            <h1 class="hero-stagger">電腦上裝了什麼，<br />一次看清。</h1>
-            <p class="lead hero-stagger">
+            <h1 class="hero-stagger">
+              <span data-i18n="hero.h1a">電腦上裝了什麼，</span><br />
+              <span data-i18n="hero.h1b">一次看清。</span>
+            </h1>
+            <p class="lead hero-stagger" data-i18n="hero.lead">
               Envtally 並行掃描 19 個分類的本機環境與套件——從 Homebrew、winget、Python、Node.js、Rust，
               到你早就忘記裝過的 CLI 與 Agent CLI。支援串流版本比對、一鍵複製批次升級指令與重建匯出。
             </p>
             <div class="hero__actions hero-stagger">
               <a class="btn btn--primary" href="#download">
-                立即下載
+                <span data-i18n="hero.ctaDownload">立即下載</span>
                 <span class="kbd">macOS / Win</span>
               </a>
               <a class="btn" href="#promo">
                 <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
                   <path d="M3.5 2.4 L11.5 7 L3.5 11.6 Z" />
                 </svg>
-                觀看 1 分鐘影片
+                <span data-i18n="hero.ctaVideo">觀看 1 分鐘影片</span>
               </a>
             </div>
             <p class="hero__meta hero-stagger">
-              <span>19 個生態系並行盤點</span>
-              <span>免帳號、無遙測</span>
-              <span>支援繁中 / 簡中 / English</span>
+              <span data-i18n="hero.meta1">19 個生態系並行盤點</span>
+              <span data-i18n="hero.meta2">免帳號、無遙測</span>
+              <span data-i18n="hero.meta3">支援繁中 / 簡中 / English</span>
             </p>
           </div>
 
-          <div class="shot hero-stagger" aria-label="Envtally 互動介面示範（範例資料）">
+          <div class="shot hero-stagger" aria-label="Envtally interactive preview">
             <div class="shot__chrome">
               <span class="lights" aria-hidden="true">
                 <i class="light light--r"></i>
@@ -114,9 +122,9 @@
               </span>
               <span class="shot__title">Envtally</span>
               <span class="shot__actions">
-                <span class="chip-btn">匯出清單</span>
-                <span class="chip-btn chip-btn--ink">重新掃描</span>
-                <button type="button" class="chip-btn chip-btn--interactive" id="demo-check">
+                <span class="chip-btn" data-i18n="demo.export">匯出清單</span>
+                <span class="chip-btn chip-btn--ink" data-i18n="demo.scan">重新掃描</span>
+                <button type="button" class="chip-btn chip-btn--interactive" id="demo-check" data-i18n="demo.check">
                   檢查更新
                 </button>
               </span>
@@ -125,21 +133,21 @@
               <div>
                 <div class="shot__host">Dev Workstation</div>
                 <div class="shot__specs">
-                  <span>系統 <b>macOS 15.2</b></span>
-                  <span>架構 <b>arm64</b></span>
-                  <span>分類 <b>19</b></span>
+                  <span><span data-i18n="demo.os">系統</span> <b>macOS 15.2</b></span>
+                  <span><span data-i18n="demo.arch">架構</span> <b>arm64</b></span>
+                  <span><span data-i18n="demo.cats">分類</span> <b>19</b></span>
                 </div>
               </div>
               <div class="shot__ledger">
-                <div class="shot__cell"><em>已盤點</em><b data-count="418">418</b></div>
+                <div class="shot__cell"><em data-i18n="demo.items">已盤點</em><b data-count="418">418</b></div>
                 <div class="shot__cell shot__cell--amber">
-                  <em>需更新</em><b id="demo-outdated" data-count="9">9</b>
+                  <em data-i18n="demo.outdated">需更新</em><b id="demo-outdated" data-count="9">9</b>
                 </div>
               </div>
             </div>
             <div class="shot__bar" id="demo-bar" aria-hidden="true"><i></i></div>
             <div class="shot__body">
-              <div class="shot__rail" role="tablist" aria-label="示範分類">
+              <div class="shot__rail" role="tablist" aria-label="Demo categories">
                 <button type="button" class="rail-item is-active" data-demo-cat="brew" role="tab" aria-selected="true">
                   Homebrew<span class="count">94</span>
                 </button>
@@ -161,31 +169,17 @@
               </div>
               <div class="shot__table">
                 <div class="trow trow--head">
-                  <span>名稱</span><span>已安裝</span><span>來源</span><span>狀態</span>
+                  <span data-i18n="demo.colName">名稱</span>
+                  <span data-i18n="demo.colInstalled">已安裝</span>
+                  <span data-i18n="demo.colSource">來源</span>
+                  <span data-i18n="demo.colStatus">狀態</span>
                 </div>
-                <div id="demo-rows">
-                  <div class="trow">
-                    <span class="name">ripgrep</span><span class="mono">14.1.1</span><span class="src">Homebrew</span>
-                    <span class="state state--ok"><i></i>已最新</span>
-                  </div>
-                  <div class="trow">
-                    <span class="name">ffmpeg</span><span class="mono">8.0.1</span><span class="src">Homebrew</span>
-                    <span class="state state--todo"><i></i>8.1.0</span>
-                  </div>
-                  <div class="trow">
-                    <span class="name">git</span><span class="mono">2.49.0</span><span class="src">Homebrew</span>
-                    <span class="state state--ok"><i></i>已最新</span>
-                  </div>
-                  <div class="trow">
-                    <span class="name">jq</span><span class="mono">1.7.1</span><span class="src">Homebrew</span>
-                    <span class="state state--todo"><i></i>1.8.0</span>
-                  </div>
-                </div>
+                <div id="demo-rows"></div>
               </div>
             </div>
             <div class="shot__foot">
-              <span class="shot__diff mono">距上次掃描：+1 新增 · ↑2 變更</span>
-              <span class="shot__hint" id="demo-status">點左側分類或按「檢查更新」試玩互動效果</span>
+              <span class="shot__diff mono" data-i18n="demo.diff">距上次掃描：+1 新增 · ↑2 變更</span>
+              <span class="shot__hint" id="demo-status" data-i18n="demo.hint">點左側分類或按「檢查更新」試玩互動效果</span>
             </div>
           </div>
         </div>
@@ -196,7 +190,7 @@
         <div class="wrap section-pad">
           <div class="section-head section-head--split">
             <div>
-              <h2>下載 Envtally</h2>
+              <h2 data-i18n="dl.title">下載 Envtally</h2>
               <p id="install-version">目前版本 v0.4.1 · 免費開源、免帳號、附 SHA-256 校驗</p>
             </div>
             <a
@@ -204,6 +198,7 @@
               href="https://github.com/david0304git/envtally/releases/latest"
               target="_blank"
               rel="noopener noreferrer"
+              data-i18n="dl.allReleases"
             >
               所有發行檔案（GitHub Releases） →
             </a>
@@ -225,15 +220,17 @@
                     <span class="dl-card__arch mono">Apple Silicon · M1–M4</span>
                   </div>
                 </div>
-                <span class="dl-badge dl-badge--amber">推薦</span>
+                <span class="dl-badge dl-badge--amber" data-i18n="dl.recommended">推薦</span>
               </div>
-              <p class="dl-card__desc">原生 arm64 編譯，支援 macOS 11 以上。開啟後拖入「應用程式」，首次請右鍵點「打開」。</p>
+              <p class="dl-card__desc" data-i18n="dl.macArmDesc">
+                原生 arm64 編譯，支援 macOS 11 以上。開啟後拖入「應用程式」，首次請右鍵點「打開」。
+              </p>
               <a
                 class="btn btn--primary dl-card__btn"
                 id="dl-mac"
                 href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_aarch64.dmg"
               >
-                <span>下載 Apple Silicon 版</span>
+                <span data-i18n="dl.macArmBtn">下載 Apple Silicon 版</span>
                 <span class="kbd">.dmg</span>
               </a>
             </article>
@@ -255,13 +252,15 @@
                 </div>
                 <span class="dl-badge">Intel Mac</span>
               </div>
-              <p class="dl-card__desc">專為 Intel 處理器 Mac 建置，支援 macOS 11 以上。同樣未經商業公證，首次請右鍵點「打開」。</p>
+              <p class="dl-card__desc" data-i18n="dl.macX64Desc">
+                專為 Intel 處理器 Mac 建置，支援 macOS 11 以上。同樣未經商業公證，首次請右鍵點「打開」。
+              </p>
               <a
                 class="btn dl-card__btn"
                 id="dl-mac-x64"
                 href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64.dmg"
               >
-                <span>下載 Intel 版</span>
+                <span data-i18n="dl.macX64Btn">下載 Intel 版</span>
                 <span class="kbd">.dmg</span>
               </a>
             </article>
@@ -281,13 +280,15 @@
                 </div>
                 <span class="dl-badge">winget / choco</span>
               </div>
-              <p class="dl-card__desc">提供安裝精靈（setup.exe）與 MSI。若跳出 SmartScreen，點「更多資訊 → 仍要執行」即可。</p>
+              <p class="dl-card__desc" data-i18n="dl.winDesc">
+                提供安裝精靈（setup.exe）與 MSI。若跳出 SmartScreen，點「更多資訊 → 仍要執行」即可。
+              </p>
               <a
                 class="btn dl-card__btn"
                 id="dl-win"
                 href="https://github.com/david0304git/envtally/releases/download/v0.4.1/Envtally_0.4.1_x64-setup.exe"
               >
-                <span>下載 Windows 版</span>
+                <span data-i18n="dl.winBtn">下載 Windows 版</span>
                 <span class="kbd">.exe</span>
               </a>
             </article>
@@ -296,8 +297,10 @@
           <div class="verify-box" id="verify">
             <div class="verify-box__head">
               <div>
-                <h3>SHA-256 檔案完整性校驗</h3>
-                <p>每個正式 Release 皆由 GitHub Actions 自動產出 <code>SHA256SUMS.txt</code>，下載後可立即比對雜湊值。</p>
+                <h3 data-i18n="verify.title">SHA-256 檔案完整性校驗</h3>
+                <p data-i18n="verify.desc">
+                  每個正式 Release 皆由 GitHub Actions 自動產出 SHA256SUMS.txt，下載後可立即比對雜湊值。
+                </p>
               </div>
               <a
                 class="btn btn--sm"
@@ -305,13 +308,14 @@
                 href="https://github.com/david0304git/envtally/releases/latest"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-i18n="verify.view"
               >
                 查看 SHA256SUMS.txt
               </a>
             </div>
             <div class="code-row">
               <code id="verify-cmd">shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code>
-              <button type="button" class="btn btn--sm" id="copy-verify">複製指令</button>
+              <button type="button" class="btn btn--sm" id="copy-verify" data-i18n="verify.copy">複製指令</button>
             </div>
           </div>
         </div>
@@ -321,8 +325,8 @@
       <section id="promo">
         <div class="wrap section-pad">
           <div class="section-head">
-            <h2>1 分鐘認識 Envtally</h2>
-            <p>從 19 分類盤點、串流檢查更新到一鍵匯出重建清單</p>
+            <h2 data-i18n="promo.title">1 分鐘認識 Envtally</h2>
+            <p data-i18n="promo.sub">從 19 分類盤點、串流檢查更新到一鍵匯出重建清單</p>
           </div>
           <div class="promo-stage">
             <div class="promo-stage__bar">
@@ -331,7 +335,7 @@
                 <i class="light light--y"></i>
                 <i class="light light--g"></i>
               </span>
-              <span class="promo-stage__label">Envtally Promo · 60 秒導覽</span>
+              <span class="promo-stage__label" data-i18n="promo.bar">Envtally Promo · 60 秒導覽</span>
               <span class="promo-stage__spec mono">1080p · H.264</span>
             </div>
             <div class="promo-stage__frame">
@@ -340,11 +344,9 @@
                 controls
                 playsinline
                 preload="metadata"
-                aria-label="Envtally 1 分鐘功能介紹影片"
+                aria-label="Envtally 1-minute promo video"
               >
                 <source src="envtally-promo.mp4" type="video/mp4" />
-                你的瀏覽器不支援內嵌影片，請直接下載
-                <a href="envtally-promo.mp4">envtally-promo.mp4</a>。
               </video>
             </div>
           </div>
@@ -354,34 +356,32 @@
       <section id="features">
         <div class="wrap section-pad">
           <div class="section-head">
-            <h2>四個核心工作流</h2>
-            <p>盤點、比對、批次升級、匯出重建——每一步都清楚透明</p>
+            <h2 data-i18n="feat.title">四個核心工作流</h2>
+            <p data-i18n="feat.sub">盤點、比對、批次升級、匯出重建——每一步都清楚透明</p>
           </div>
           <div class="cols cols--4">
             <article class="col">
-              <h3><span>01</span>並行盤點</h3>
-              <p>
+              <h3><span>01</span><span data-i18n="feat.1t">並行盤點</span></h3>
+              <p data-i18n="feat.1p">
                 19 個分類並行掃描，沒安裝的自動隱藏。內建本機快取讓 App 秒開，掃描完成自動比對與上次的新增、變更與移除差異。
               </p>
             </article>
             <article class="col">
-              <h3><span>02</span>串流比對</h3>
-              <p>
+              <h3><span>02</span><span data-i18n="feat.2t">串流比對</span></h3>
+              <p data-i18n="feat.2p">
                 支援全量或「只檢查此分類」，每完成一個上游來源（Homebrew、PyPI、npm、Chocolatey、rustup、Adoptium、.NET EOL）就即時亮燈。
               </p>
             </article>
             <article class="col">
-              <h3><span>03</span>批次指令</h3>
-              <p>
-                一鍵合併並複製目前畫面所有過期項目的升級指令（如 <span class="mono">brew upgrade a b</span>），維持 100% 唯讀、絕不替你執行。
+              <h3><span>03</span><span data-i18n="feat.3t">批次指令</span></h3>
+              <p data-i18n="feat.3p">
+                一鍵合併並複製目前畫面所有過期項目的升級指令（如 brew upgrade a b），維持 100% 唯讀、絕不替你執行。
               </p>
             </article>
             <article class="col">
-              <h3><span>04</span>重建匯出</h3>
-              <p>
-                一鍵產出完整換機包：<span class="mono">Brewfile</span>、<span class="mono">choco-packages.config</span>、
-                <span class="mono">requirements-*.txt</span>、<span class="mono">npm/bun/cargo/gems.sh</span>、
-                <span class="mono">global.json</span> 與 <span class="mono">REBUILD.md</span>。
+              <h3><span>04</span><span data-i18n="feat.4t">重建匯出</span></h3>
+              <p data-i18n="feat.4p">
+                一鍵產出完整換機包：Brewfile、choco-packages.config、requirements-*.txt、npm/bun/cargo/gems.sh、global.json 與 REBUILD.md。
               </p>
             </article>
           </div>
@@ -392,14 +392,14 @@
         <div class="wrap section-pad">
           <div class="section-head section-head--split">
             <div>
-              <h2>19 個分類，依來源歸位</h2>
-              <p>支援 nvm / fnm / mise / pyenv / rbenv / asdf 等現代版本管理器</p>
+              <h2 data-i18n="cat.title">19 個分類，依來源歸位</h2>
+              <p data-i18n="cat.sub">支援 nvm / fnm / mise / pyenv / rbenv / asdf 等現代版本管理器</p>
             </div>
-            <div class="seg-filter" role="group" aria-label="篩選分類群組">
-              <button type="button" class="is-active" data-cat-filter="all">全部 19</button>
-              <button type="button" data-cat-filter="pkg">套件管理</button>
-              <button type="button" data-cat-filter="lang">語言環境</button>
-              <button type="button" data-cat-filter="cli">工具與 CLI</button>
+            <div class="seg-filter" role="group" aria-label="Filter category group">
+              <button type="button" class="is-active" data-cat-filter="all" data-i18n="cat.fAll">全部 19</button>
+              <button type="button" data-cat-filter="pkg" data-i18n="cat.fPkg">套件管理</button>
+              <button type="button" data-cat-filter="lang" data-i18n="cat.fLang">語言環境</button>
+              <button type="button" data-cat-filter="cli" data-i18n="cat.fCli">工具與 CLI</button>
             </div>
           </div>
           <div class="plate-panel">
@@ -421,10 +421,10 @@
               <span class="chip" data-group="cli">R</span>
               <span class="chip" data-group="cli">VirtualBox</span>
               <span class="chip" data-group="cli">uv</span>
-              <span class="chip" data-group="cli">全域指令</span>
-              <span class="chip" data-group="cli">系統工具</span>
+              <span class="chip" data-group="cli" data-i18n="cat.cli">全域指令</span>
+              <span class="chip" data-group="cli" data-i18n="cat.sys">系統工具</span>
             </div>
-            <p class="panel-note">
+            <p class="panel-note" data-i18n="cat.note">
               同一軟體附帶的多支指令會自動收成同一分類（例如 VirtualBox、R、uv）；npm／bun 全域套件各自歸位，不會在「全域指令」重複出現。
             </p>
           </div>
@@ -435,9 +435,9 @@
         <div class="wrap section-pad">
           <div class="readonly">
             <div>
-              <h2>跨分類找出所有 Agent CLI</h2>
-              <p>
-                工具列內建 <b>Agent CLI</b> 篩選，不論是透過 npm、uv、Homebrew 或手動安裝的 AI 代理工具，都能一鍵跨分類列出並附上對應的升級指令。
+              <h2 data-i18n="agent.title">跨分類找出所有 Agent CLI</h2>
+              <p data-i18n="agent.desc">
+                工具列內建 Agent CLI 篩選，不論是透過 npm、uv、Homebrew 或手動安裝的 AI 代理工具，都能一鍵跨分類列出並附上對應的升級指令。
               </p>
             </div>
             <div class="plate-panel">
@@ -448,7 +448,7 @@
                 <span class="chip">aider<span class="tag-ai">AI</span></span>
                 <span class="chip">opencode<span class="tag-ai">AI</span></span>
                 <span class="chip">ollama<span class="tag-ai">AI</span></span>
-                <span class="chip chip--muted">＋ 排除 SDK 函式庫，避免雜訊</span>
+                <span class="chip chip--muted" data-i18n="agent.excl">＋ 排除 SDK 函式庫，避免雜訊</span>
               </div>
             </div>
           </div>
@@ -459,17 +459,17 @@
         <div class="wrap section-pad">
           <div class="readonly">
             <div>
-              <h2>唯讀與安全，是基本底線</h2>
-              <p>
+              <h2 data-i18n="ro.title">唯讀與安全，是基本底線</h2>
+              <p data-i18n="ro.desc">
                 Envtally 的職責是「忠實呈現現況」，而不是在背景替你改動系統。所有匯出腳本皆經過嚴格跳脫，所有上游查詢皆強制 HTTPS。
               </p>
             </div>
             <ul class="checks">
-              <li>絕不自動安裝、升級或移除任何套件，所有指令皆為可複製文字</li>
-              <li>不修改 shell 設定檔、PATH、登錄檔或任何系統環境</li>
-              <li>唯一寫入磁碟的動作是使用者手動觸發「匯出清單」</li>
-              <li>本機掃描全程離線；僅在按下「檢查更新」時連線公開 HTTPS API</li>
-              <li>免帳號、無遙測、無背景常駐，採 MIT 授權完全公開原始碼</li>
+              <li data-i18n="ro.c1">絕不自動安裝、升級或移除任何套件，所有指令皆為可複製文字</li>
+              <li data-i18n="ro.c2">不修改 shell 設定檔、PATH、登錄檔或任何系統環境</li>
+              <li data-i18n="ro.c3">唯一寫入磁碟的動作是使用者手動觸發「匯出清單」</li>
+              <li data-i18n="ro.c4">本機掃描全程離線；僅在按下「檢查更新」時連線公開 HTTPS API</li>
+              <li data-i18n="ro.c5">免帳號、無遙測、無背景常駐，採 MIT 授權完全公開原始碼</li>
             </ul>
           </div>
         </div>
@@ -478,14 +478,14 @@
       <section id="limits">
         <div class="wrap section-pad">
           <div class="section-head">
-            <h2>已知限制</h2>
-            <p>透明列出目前邊界</p>
+            <h2 data-i18n="lim.title">已知限制</h2>
+            <p data-i18n="lim.sub">透明列出目前邊界</p>
           </div>
           <div class="limits">
-            <p><b>未商業簽章／公證</b>：macOS 首次開啟需右鍵「打開」，Windows 會跳 SmartScreen。</p>
-            <p><b>支援平台</b>：目前提供 macOS 11+（Apple Silicon / Intel）與 Windows 10+（x64）安裝檔。</p>
-            <p><b>純唯讀設計</b>：介面只提供複製升級／移除指令，不直接代理執行系統變更。</p>
-            <p><b>Windows 標題列</b>：Windows 採用系統原生標題列，工具列位於其下方。</p>
+            <p><b data-i18n="lim.1b">未商業簽章／公證</b>：<span data-i18n="lim.1t">macOS 首次開啟需右鍵「打開」，Windows 會跳 SmartScreen。</span></p>
+            <p><b data-i18n="lim.2b">支援平台</b>：<span data-i18n="lim.2t">目前提供 macOS 11+（Apple Silicon / Intel）與 Windows 10+（x64）安裝檔。</span></p>
+            <p><b data-i18n="lim.3b">純唯讀設計</b>：<span data-i18n="lim.3t">介面只提供複製升級／移除指令，不直接代理執行系統變更。</span></p>
+            <p><b data-i18n="lim.4b">Windows 標題列</b>：<span data-i18n="lim.4t">Windows 採用系統原生標題列，工具列位於其下方。</span></p>
           </div>
         </div>
       </section>
@@ -501,7 +501,7 @@
         <span class="spacer"></span>
         <a href="https://github.com/david0304git/envtally" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/david0304git/envtally/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
-        <a href="#top">回到頂部</a>
+        <a href="#top" data-i18n="footer.top">回到頂部</a>
       </div>
     </footer>
 

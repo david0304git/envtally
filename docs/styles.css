@@ -191,6 +191,25 @@ a:hover { color: var(--ink); }
   box-shadow: var(--lift);
 }
 
+.lang-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.lang-select:hover {
+  border-color: var(--faint);
+  color: var(--ink);
+}
+
 /* ── 按鈕 ─────────────────────────────────────────────── */
 
 .btn {
