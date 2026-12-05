@@ -1364,3 +1364,86 @@ html.theme-fade *::after {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── GitHub Sponsors 贊助區塊 ─────────────────────────── */
+
+.sponsor-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 30px;
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, var(--rule));
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--amber-bg) 55%, var(--sheet)) 0%,
+    var(--sheet) 65%
+  );
+  box-shadow: 0 16px 36px -26px var(--shadow);
+}
+
+.sponsor-card__body {
+  max-width: 38em;
+}
+
+.sponsor-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+}
+
+.sponsor-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  font-weight: 620;
+}
+
+.sponsor-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.sponsor-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: none;
+}
+
+.sponsor-card__actions .btn {
+  justify-content: center;
+  min-width: 210px;
+}
+
+.btn--sponsor svg {
+  color: #e56b8b;
+  transition: transform 200ms var(--ease);
+}
+
+.btn--sponsor:hover svg {
+  transform: scale(1.16);
+}
+
+@media (max-width: 820px) {
+  .sponsor-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 22px;
+  }
+  .sponsor-card__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sponsor-card__actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

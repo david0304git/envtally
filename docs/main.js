@@ -117,6 +117,13 @@ const I18N = {
     "lim.3t": "介面只提供複製升級／移除指令，不直接代理執行系統變更。",
     "lim.4b": "Windows 標題列",
     "lim.4t": "Windows 採用系統原生標題列，工具列位於其下方。",
+    "sponsor.eyebrow": "支持開源開發",
+    "sponsor.title": "覺得 Envtally 好用嗎？",
+    "sponsor.desc":
+      "Envtally 免費、無廣告、無遙測，以 MIT 授權公開。你的每一筆贊助都能直接支持持續維護、更多生態系支援，以及未來的 macOS 公證與 Windows 程式碼簽章費用。",
+    "sponsor.cta": "在 GitHub Sponsors 支持",
+    "sponsor.star": "在 GitHub 給顆星 ★",
+    "footer.sponsor": "贊助支持",
     "footer.top": "回到頂部",
   },
   "zh-CN": {
@@ -229,6 +236,13 @@ const I18N = {
     "lim.3t": "界面仅提供复制升级／卸载命令，不直接代为执行系统更改。",
     "lim.4b": "Windows 标题栏",
     "lim.4t": "Windows 采用系统原生标题栏，工具栏位于其下方。",
+    "sponsor.eyebrow": "支持开源开发",
+    "sponsor.title": "觉得 Envtally 好用吗？",
+    "sponsor.desc":
+      "Envtally 免费、无广告、无遥测，以 MIT 协议开源。你的每一笔赞助都能直接支持持续维护、更多生态支持，以及未来的 macOS 公证与 Windows 代码签名费用。",
+    "sponsor.cta": "在 GitHub Sponsors 支持",
+    "sponsor.star": "在 GitHub 点个星 ★",
+    "footer.sponsor": "赞助支持",
     "footer.top": "回到顶部",
   },
   en: {
@@ -341,6 +355,13 @@ const I18N = {
     "lim.3t": "Commands are provided for copying and never executed automatically.",
     "lim.4b": "Windows title bar",
     "lim.4t": "Uses the native Windows title bar with the action bar directly below it.",
+    "sponsor.eyebrow": "Support open source",
+    "sponsor.title": "Find Envtally useful?",
+    "sponsor.desc":
+      "Envtally is free, ad-free, telemetry-free, and MIT licensed. Sponsorships directly support ongoing maintenance, new ecosystems, and future macOS notarization & Windows code signing.",
+    "sponsor.cta": "Sponsor on GitHub",
+    "sponsor.star": "Star on GitHub ★",
+    "footer.sponsor": "Sponsor",
     "footer.top": "Back to top",
   },
 };
@@ -714,6 +735,7 @@ const REVEAL_GROUPS = [
   [".readonly", 50],
   [".checks li", 50],
   [".limits p", 45],
+  [".sponsor-card", 60],
   ["footer .footer__inner", 60],
 ];
 
