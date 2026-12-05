@@ -828,6 +828,17 @@ function initTopbar() {
   addEventListener("scroll", sync, { passive: true });
 }
 
+function initAds() {
+  const slots = document.querySelectorAll("ins.adsbygoogle");
+  slots.forEach(() => {
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // ignore if blocked by adblocker or not yet loaded
+    }
+  });
+}
+
 try {
   document.documentElement.classList.add("js");
   applyLang(currentLang);
@@ -837,6 +848,7 @@ try {
   initDemo();
   initCategoryFilter();
   initCopyVerify();
+  initAds();
 } catch {
   document.documentElement.classList.remove("js");
 }

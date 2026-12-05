@@ -1495,3 +1495,24 @@ html.theme-fade *::after {
 .legal-page a:hover {
   text-decoration-color: var(--amber);
 }
+
+/* ── 手動廣告版位 ───────────────────────────────────────── */
+
+.ad-band {
+  padding: 20px 0;
+}
+
+.ad-band__inner {
+  text-align: center;
+  overflow: hidden;
+}
+
+.ad-band ins.adsbygoogle {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ad-band:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}
