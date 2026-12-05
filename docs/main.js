@@ -418,6 +418,39 @@ function syncVersionText() {
   setText("install-version", t(key, { tag: latestTag, n: latestAssetCount }));
 }
 
+const PROMO_VIDEOS = {
+  "zh-TW": "envtally-promo-zh-TW.mp4",
+  "zh-CN": "envtally-promo-zh-CN.mp4",
+  en: "envtally-promo.mp4",
+};
+
+function syncPromoVideo(lang) {
+  const video = document.getElementById("promo-video");
+  const source = document.getElementById("promo-source");
+  if (!video || !source) return;
+  const target = PROMO_VIDEOS[lang] || PROMO_VIDEOS.en;
+  if (source.getAttribute("src") === target) return;
+
+  const wasPlaying = !video.paused && !video.ended;
+  const resumeAt = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+  source.setAttribute("src", target);
+  video.load();
+  if (resumeAt > 0 || wasPlaying) {
+    video.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (resumeAt > 0 && resumeAt < video.duration) {
+          video.currentTime = resumeAt;
+        }
+        if (wasPlaying) {
+          video.play().catch(() => {});
+        }
+      },
+      { once: true },
+    );
+  }
+}
+
 function applyLang(lang) {
   currentLang = lang in I18N ? lang : "zh-TW";
   document.documentElement.lang =
@@ -434,6 +467,7 @@ function applyLang(lang) {
 
   syncVersionText();
   syncThemeButtonLabel(document.documentElement.dataset.theme || "light");
+  syncPromoVideo(currentLang);
   renderDemoRows(activeDemoCat, demoBusy);
 }
 
