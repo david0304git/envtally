@@ -69,3 +69,10 @@ export interface ExportResult {
   files: string[];
   itemCount: number;
 }
+
+export interface AppUpdateInfo {
+  current: string;
+  latest: string;
+  hasUpdate: boolean;
+  releaseUrl: string;
+}

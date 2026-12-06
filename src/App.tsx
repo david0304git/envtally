@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkUpdates, exportRebuild, onUpdateProgress, revealInFinder, scanLocal } from "./api";
+import {
+  checkUpdates,
+  exportRebuild,
+  onUpdateProgress,
+  openReleasePage,
+  revealInFinder,
+  scanLocal,
+} from "./api";
 import { buildBatchUpdateScript } from "./batchUpdate";
+import {
+  checkForAppUpdate,
+  installAndRelaunch,
+  type InstallStage,
+  type ResolvedAppUpdate,
+} from "./updater";
 import {
   diffInventories,
   loadCachedInventory,
@@ -162,6 +175,11 @@ function Workspace() {
   );
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [appUpdate, setAppUpdate] = useState<ResolvedAppUpdate | null>(null);
+  const [appChecking, setAppChecking] = useState(false);
+  const [appCheckNote, setAppCheckNote] = useState<"idle" | "latest" | "error">("idle");
+  const [updatePopupOpen, setUpdatePopupOpen] = useState(false);
+  const [installStage, setInstallStage] = useState<InstallStage>({ phase: "idle" });
   const [warnOpen, setWarnOpen] = useState(false);
   // 使用者按「清除」後就不再顯示那些警告；重新掃描／檢查會清空這個集合
   const [dismissedWarnings, setDismissedWarnings] = useState<Set<string>>(new Set());
@@ -218,6 +236,57 @@ function Workspace() {
   useEffect(() => {
     void scan();
   }, [scan]);
+
+  // 啟動時背景靜默檢查一次更新，若有新版自動在右下角彈出提示
+  useEffect(() => {
+    let cancelled = false;
+    void checkForAppUpdate()
+      .then((info) => {
+        if (cancelled) return;
+        setAppUpdate(info);
+        if (info.hasUpdate) setUpdatePopupOpen(true);
+      })
+      .catch(() => {
+        /* 離線或 API 限流時靜默略過 */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const runAppUpdateCheck = useCallback(async () => {
+    if (appChecking) return;
+    setAppChecking(true);
+    setAppCheckNote("idle");
+    try {
+      const info = await checkForAppUpdate();
+      setAppUpdate(info);
+      if (info.hasUpdate) {
+        setInstallStage({ phase: "idle" });
+        setUpdatePopupOpen(true);
+        setSettingsOpen(false);
+      } else {
+        setAppCheckNote("latest");
+      }
+    } catch {
+      setAppCheckNote("error");
+    } finally {
+      setAppChecking(false);
+    }
+  }, [appChecking]);
+
+  const runInAppInstall = useCallback(async () => {
+    if (!appUpdate?.nativeUpdate) return;
+    if (installStage.phase === "downloading" || installStage.phase === "installing") return;
+    try {
+      await installAndRelaunch(appUpdate.nativeUpdate, setInstallStage);
+    } catch (error) {
+      setInstallStage({
+        phase: "error",
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }, [appUpdate, installStage.phase]);
 
   const runCheck = useCallback(async (targetEco?: string) => {
     if (scanningRef.current || checkingRef.current) return;
@@ -654,14 +723,15 @@ function Workspace() {
           <div className="settings-wrap" ref={settingsRef}>
             <button
               type="button"
-              className="btn btn--icon"
+              className={`btn btn--icon gear-btn${appUpdate?.hasUpdate ? " has-update" : ""}`}
+              data-action="settings"
               onClick={() => setSettingsOpen((open) => !open)}
               aria-label={t("chrome.settings")}
               aria-expanded={settingsOpen}
               title={t("chrome.settings")}
             >
-              {/* 齒輪：厚齒環 + 8 個短齒（比放射狀線條更不像太陽） */}
-              <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true">
+              {/* 齒輪：厚齒環 + 8 個短齒 */}
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                 <g fill="currentColor">
                   {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
                     <rect
@@ -677,6 +747,7 @@ function Workspace() {
                   <circle cx="7" cy="7" r="3.9" fill="none" stroke="currentColor" strokeWidth="1.9" />
                 </g>
               </svg>
+              {appUpdate?.hasUpdate && <span className="gear-dot" aria-hidden="true" />}
             </button>
             {settingsOpen && (
               <div className="settings" role="dialog" aria-label={t("settings.title")}>
@@ -711,6 +782,32 @@ function Workspace() {
                     ))}
                   </div>
                 </div>
+                <div className="settings-sep" />
+                <div className="settings-row settings-row--inline">
+                  <span className="settings-label">
+                    {t("settings.version")}
+                    {appUpdate?.current && (
+                      <span className="settings-ver mono"> v{appUpdate.current}</span>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--tiny"
+                    data-action="check-app-update"
+                    onClick={() => void runAppUpdateCheck()}
+                    disabled={appChecking}
+                  >
+                    {appChecking ? t("chrome.checking") : t("settings.checkAppUpdate")}
+                  </button>
+                </div>
+                {appCheckNote === "latest" && appUpdate && (
+                  <p className="settings-status is-ok">
+                    {t("appUpdate.latest", { version: appUpdate.current })}
+                  </p>
+                )}
+                {appCheckNote === "error" && (
+                  <p className="settings-status is-err">{t("appUpdate.failed")}</p>
+                )}
               </div>
             )}
           </div>
@@ -845,6 +942,95 @@ function Workspace() {
           >
             ×
           </button>
+        </div>
+      )}
+      {updatePopupOpen && appUpdate?.hasUpdate && (
+        <div className="update-popup" role="dialog" aria-label={t("appUpdate.title")}>
+          <div className="update-popup__head">
+            <span className="update-popup__dot" aria-hidden="true" />
+            <strong className="update-popup__title">{t("appUpdate.title")}</strong>
+            <button
+              type="button"
+              className="toast-close"
+              disabled={installStage.phase === "downloading" || installStage.phase === "installing"}
+              onClick={() => setUpdatePopupOpen(false)}
+              aria-label={t("insp.close")}
+            >
+              ×
+            </button>
+          </div>
+          <p className="update-popup__desc">
+            {t("appUpdate.body", { current: appUpdate.current, latest: appUpdate.latest })}
+          </p>
+          {(installStage.phase === "downloading" || installStage.phase === "installing") && (
+            <div className="update-progress">
+              <div className="update-progress__track">
+                <div
+                  className={`update-progress__fill${installStage.phase === "installing" || installStage.percent === null ? " is-indeterminate" : ""}`}
+                  style={
+                    installStage.phase === "downloading" && installStage.percent !== null
+                      ? { width: `${installStage.percent}%` }
+                      : undefined
+                  }
+                />
+              </div>
+              <span className="update-progress__text mono">
+                {installStage.phase === "installing"
+                  ? t("appUpdate.installing")
+                  : installStage.percent !== null
+                    ? t("appUpdate.downloadingPct", { pct: installStage.percent })
+                    : t("appUpdate.downloading")}
+              </span>
+            </div>
+          )}
+          {installStage.phase === "error" && (
+            <p className="settings-status is-err">
+              {t("appUpdate.installFailed", { message: installStage.message })}
+            </p>
+          )}
+          <div className="update-popup__actions">
+            {appUpdate.nativeUpdate ? (
+              <button
+                type="button"
+                className="btn btn--primary btn--tiny"
+                disabled={
+                  installStage.phase === "downloading" || installStage.phase === "installing"
+                }
+                onClick={() => void runInAppInstall()}
+              >
+                {t("appUpdate.installNow")}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--primary btn--tiny"
+                onClick={() => {
+                  void openReleasePage(appUpdate.releaseUrl).catch(() => {});
+                }}
+              >
+                {t("appUpdate.download")}
+              </button>
+            )}
+            {installStage.phase === "error" && (
+              <button
+                type="button"
+                className="btn btn--tiny"
+                onClick={() => {
+                  void openReleasePage(appUpdate.releaseUrl).catch(() => {});
+                }}
+              >
+                {t("appUpdate.download")}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn--ghost btn--tiny"
+              disabled={installStage.phase === "downloading" || installStage.phase === "installing"}
+              onClick={() => setUpdatePopupOpen(false)}
+            >
+              {t("appUpdate.later")}
+            </button>
+          </div>
         </div>
       )}
     </div>

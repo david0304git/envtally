@@ -1,4 +1,4 @@
-use crate::models::{Patch, UpdateProgress, Updates};
+use crate::models::{AppUpdateInfo, Patch, UpdateProgress, Updates};
 use crate::scan::{first_line, now_ms, pick_version, python, runtimes, upstream, version_key};
 use crate::sh;
 use serde::Deserialize;
@@ -74,22 +74,63 @@ pub fn check() -> Updates {
     check_with_progress(None, |_| {})
 }
 
-/// 順帶確認 Envtally 本身在 GitHub Releases 是否有新版（靜默失敗，不產生警告）。
-fn check_app_release() -> Option<String> {
-    let value =
-        upstream::get_json("https://api.github.com/repos/david0304git/envtally/releases/latest")
-            .ok()?;
+const RELEASES_API_URL: &str = "https://api.github.com/repos/david0304git/envtally/releases/latest";
+const RELEASES_PAGE_URL: &str = "https://github.com/david0304git/envtally/releases/latest";
+
+/// 檢查 Envtally 本身在 GitHub Releases 是否有新版（明確回傳當前版號、最新版號與連結）。
+pub fn check_app_update() -> Result<AppUpdateInfo, String> {
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    let value = upstream::get_json(RELEASES_API_URL)?;
     let latest = value
         .get("tag_name")
         .and_then(|v| v.as_str())
         .map(|tag| tag.trim_start_matches('v').trim().to_string())
-        .filter(|text| !text.is_empty())?;
-    let current = env!("CARGO_PKG_VERSION");
-    if is_newer(&latest, current) {
-        Some(latest)
-    } else {
-        None
+        .filter(|text| !text.is_empty())
+        .ok_or_else(|| String::from("GitHub Release 沒有回報版本號"))?;
+
+    let release_url = value
+        .get("html_url")
+        .and_then(|v| v.as_str())
+        .filter(|url| is_allowed_release_url(url))
+        .unwrap_or(RELEASES_PAGE_URL)
+        .to_string();
+
+    let has_update = is_newer(&latest, &current);
+    Ok(AppUpdateInfo {
+        current,
+        latest,
+        has_update,
+        release_url,
+    })
+}
+
+/// 僅允許開啟 Envtally 官方 GitHub Releases 或官網下載頁（防任意網址執行）。
+pub fn is_allowed_release_url(url: &str) -> bool {
+    url.starts_with("https://github.com/david0304git/envtally/")
+        || url.starts_with("https://envtally.org/")
+        || url == "https://envtally.org"
+}
+
+/// 在系統預設瀏覽器中開啟 Envtally 更新頁面。
+pub fn open_release_page(url: &str) -> Result<(), String> {
+    if !is_allowed_release_url(url) {
+        return Err(String::from("只允許開啟 Envtally 官方發行頁面"));
     }
+    if cfg!(target_os = "macos") {
+        sh::run("open", &["--", url], Duration::from_secs(15)).map(|_| ())
+    } else if cfg!(windows) {
+        sh::run("cmd", &["/C", "start", "", url], Duration::from_secs(15)).map(|_| ())
+    } else {
+        sh::run("xdg-open", &[url], Duration::from_secs(15)).map(|_| ())
+    }
+}
+
+/// 順帶確認 Envtally 本身在 GitHub Releases 是否有新版（靜默失敗，不產生警告）。
+fn check_app_release() -> Option<String> {
+    check_app_update()
+        .ok()
+        .filter(|info| info.has_update)
+        .map(|info| info.latest)
 }
 
 /// 並行檢查上游版本；每完成一個生態系就立刻透過 `on_progress` 回報，
@@ -781,5 +822,15 @@ mod tests {
         assert_eq!(events, 0);
         assert!(result.checked_ecosystems.is_empty());
         assert!(result.patches.is_empty());
+    }
+
+    #[test]
+    fn release_url_whitelist_blocks_untrusted_origins() {
+        assert!(super::is_allowed_release_url(
+            "https://github.com/david0304git/envtally/releases/tag/v0.5.0"
+        ));
+        assert!(super::is_allowed_release_url("https://envtally.org/#download"));
+        assert!(!super::is_allowed_release_url("https://evil.example.com/"));
+        assert!(!super::is_allowed_release_url("javascript:alert(1)"));
     }
 }

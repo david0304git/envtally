@@ -1414,3 +1414,148 @@ button {
   background: var(--hair);
   color: var(--ink);
 }
+
+/* ── 齒輪更新徽點、設定版本列與右下角更新彈窗 ────────── */
+
+.gear-btn {
+  position: relative;
+}
+
+.gear-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.settings-sep {
+  height: 1px;
+  margin: 10px 0;
+  background: var(--hair);
+}
+
+.settings-row--inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-ver {
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.settings-status {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.settings-status.is-ok {
+  color: var(--green);
+}
+
+.settings-status.is-err {
+  color: var(--red);
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.update-popup {
+  position: fixed;
+  right: 18px;
+  bottom: 38px;
+  z-index: 40;
+  width: 300px;
+  padding: 13px 14px;
+  border: 1px solid var(--amber-line);
+  border-radius: 9px;
+  background: var(--sheet);
+  box-shadow: 0 14px 32px -12px var(--shadow), 0 0 0 1px color-mix(in srgb, var(--amber) 14%, transparent);
+  animation: popup-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.update-popup__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.update-popup__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+}
+
+.update-popup__title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1;
+}
+
+.update-popup__desc {
+  margin: 0 0 11px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.update-popup__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.update-progress {
+  margin-bottom: 10px;
+}
+
+.update-progress__track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bar-track);
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+
+.update-progress__fill {
+  height: 100%;
+  background: var(--amber);
+  transition: width 160ms ease;
+}
+
+.update-progress__fill.is-indeterminate {
+  width: 40%;
+  animation: update-sweep 1s ease-in-out infinite;
+}
+
+@keyframes update-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.update-progress__text {
+  display: block;
+  font-size: 10.5px;
+  color: var(--amber);
+}

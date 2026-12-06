@@ -367,7 +367,7 @@ function detectLang() {
 }
 
 let currentLang = detectLang();
-let latestTag = "v0.4.1";
+let latestTag = "v0.4.2";
 let latestAssetCount = 0;
 let activeDemoCat = "brew";
 let demoBusy = false;

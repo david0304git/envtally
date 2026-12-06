@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Envtally",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "identifier": "io.github.david0304git.envtally",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -28,6 +28,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": "all",
     "icon": [
       "icons/32x32.png",
@@ -39,6 +40,14 @@
     "macOS": {
       "minimumSystemVersion": "11.0",
       "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJFOEIzRTNEOTU5OTgxNjIKUldSaWdabVZQVDZMdmsveFR1djc0YmI2ZEVDck04UEQ2OW5YZUUwL2tTK3JrRkJNYTZhUStSTloK",
+      "endpoints": [
+        "https://github.com/david0304git/envtally/releases/latest/download/latest.json"
+      ]
     }
   }
 }

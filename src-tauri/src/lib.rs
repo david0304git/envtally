@@ -3,7 +3,7 @@ mod models;
 mod scan;
 mod sh;
 
-use models::{Inventory, Updates};
+use models::{AppUpdateInfo, Inventory, Updates};
 use tauri::Emitter;
 
 /// 掃描本機所有生態系（只讀，不改動任何系統狀態）。
@@ -39,6 +39,20 @@ async fn export_rebuild(inventory: Inventory, lang: String) -> Result<export::Ex
         .map_err(|e| format!("匯出失敗：{e}"))?
 }
 
+/// 檢查 Envtally 應用程式本身在 GitHub Releases 是否有新版
+#[tauri::command]
+async fn check_app_update() -> Result<AppUpdateInfo, String> {
+    tauri::async_runtime::spawn_blocking(scan::updates::check_app_update)
+        .await
+        .map_err(|e| format!("應用程式版本檢查失敗：{e}"))?
+}
+
+/// 在系統瀏覽器開啟 Envtally 官方發行頁面
+#[tauri::command]
+fn open_release_page(url: String) -> Result<(), String> {
+    scan::updates::open_release_page(&url)
+}
+
 /// 在 Finder 裡選取匯出的資料夾
 #[tauri::command]
 fn reveal_in_finder(path: String) -> Result<(), String> {
@@ -48,9 +62,13 @@ fn reveal_in_finder(path: String) -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             scan_local,
             check_updates,
+            check_app_update,
+            open_release_page,
             export_rebuild,
             reveal_in_finder
         ])

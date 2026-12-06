@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { ExportResult, Inventory, UpdateProgress, Updates } from "./types";
+import type { AppUpdateInfo, ExportResult, Inventory, UpdateProgress, Updates } from "./types";
 
 /** 掃描本機所有生態系（Rust 端只讀執行，不改任何系統狀態） */
 export function scanLocal(): Promise<Inventory> {
@@ -36,4 +36,14 @@ export function exportRebuild(inventory: Inventory, lang: string): Promise<Expor
 /** 在 Finder 裡選取匯出的資料夾 */
 export function revealInFinder(path: string): Promise<void> {
   return invoke<void>("reveal_in_finder", { path });
+}
+
+/** 檢查 Envtally 應用程式本身在 GitHub Releases 是否有新版 */
+export function checkAppUpdate(): Promise<AppUpdateInfo> {
+  return invoke<AppUpdateInfo>("check_app_update");
+}
+
+/** 在系統預設瀏覽器開啟 Envtally 官方發行頁面 */
+export function openReleasePage(url: string): Promise<void> {
+  return invoke<void>("open_release_page", { url });
 }

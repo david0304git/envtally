@@ -65,6 +65,9 @@ jobs:
           cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Build app bundle
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --target ${{ matrix.target }}
 
       - uses: actions/upload-artifact@v4
@@ -88,13 +91,64 @@ jobs:
         with:
           path: dist-artifacts
 
-      - name: Collect installers and generate SHA256SUMS.txt
+      - name: Collect installers, updater artifacts, and generate latest.json + SHA256SUMS.txt
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
         shell: bash
         run: |
           mkdir -p release-files
-          find dist-artifacts -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' \) -exec cp {} release-files/ \;
-          (cd release-files && sha256sum * > SHA256SUMS.txt)
+          # 收集一般安裝檔與 updater 簽章檔（macOS arm64 / x64 的 .app.tar.gz 同名，需依架構重新命名避免覆蓋）
+          find dist-artifacts -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.msi' -o -name '*.exe.sig' -o -name '*.msi.sig' \) -exec cp {} release-files/ \;
+
+          if [ -f dist-artifacts/envtally-macos-arm64/macos/Envtally.app.tar.gz ]; then
+            cp dist-artifacts/envtally-macos-arm64/macos/Envtally.app.tar.gz "release-files/Envtally_${TAG#v}_aarch64.app.tar.gz"
+            cp dist-artifacts/envtally-macos-arm64/macos/Envtally.app.tar.gz.sig "release-files/Envtally_${TAG#v}_aarch64.app.tar.gz.sig"
+          fi
+          if [ -f dist-artifacts/envtally-macos-x64/macos/Envtally.app.tar.gz ]; then
+            cp dist-artifacts/envtally-macos-x64/macos/Envtally.app.tar.gz "release-files/Envtally_${TAG#v}_x64.app.tar.gz"
+            cp dist-artifacts/envtally-macos-x64/macos/Envtally.app.tar.gz.sig "release-files/Envtally_${TAG#v}_x64.app.tar.gz.sig"
+          fi
+
+          # 產生 Tauri v2 updater 用的 latest.json
+          python3 - <<'PY'
+          import datetime, glob, json, os
+
+          tag = os.environ["TAG"]
+          version = tag.lstrip("v")
+          repo = os.environ["REPO"]
+          base = f"https://github.com/{repo}/releases/download/{tag}"
+
+          platforms = {}
+          def register(key, pattern):
+              matches = sorted(glob.glob(f"release-files/{pattern}"))
+              for path in matches:
+                  sig_path = path + ".sig"
+                  if os.path.isfile(sig_path):
+                      with open(sig_path, "r", encoding="utf-8") as f:
+                          sig = f.read().strip()
+                      name = os.path.basename(path)
+                      platforms[key] = {"signature": sig, "url": f"{base}/{name}"}
+                      break
+
+          register("darwin-aarch64", "*_aarch64.app.tar.gz")
+          register("darwin-x86_64", "*_x64.app.tar.gz")
+          register("windows-x86_64", "*-setup.exe")
+
+          manifest = {
+              "version": version,
+              "notes": f"Envtally {tag}",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": platforms,
+          }
+          with open("release-files/latest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+
+          (cd release-files && sha256sum *.dmg *.exe *.msi *.tar.gz 2>/dev/null > SHA256SUMS.txt || true)
           ls -lh release-files
+          cat release-files/latest.json
           cat release-files/SHA256SUMS.txt
 
       - name: Create or update GitHub Release

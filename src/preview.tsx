@@ -67,6 +67,15 @@ async function bootstrap() {
         };
       }
       if (command === "reveal_in_finder") return null;
+      if (command === "check_app_update") {
+        return {
+          current: "0.4.1",
+          latest: "0.5.0",
+          hasUpdate: true,
+          releaseUrl: "https://github.com/david0304git/envtally/releases/latest",
+        };
+      }
+      if (command === "open_release_page") return null;
       return null;
     },
   };

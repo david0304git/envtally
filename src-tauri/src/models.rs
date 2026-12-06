@@ -176,3 +176,13 @@ pub struct UpdateProgress {
     pub completed: usize,
     pub total: usize,
 }
+
+/// Envtally 應用程式本身的版本檢查結果。
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppUpdateInfo {
+    pub current: String,
+    pub latest: String,
+    pub has_update: bool,
+    pub release_url: String,
+}
