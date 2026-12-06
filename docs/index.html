@@ -104,7 +104,7 @@
             <div class="hero__actions hero-stagger">
               <a class="btn btn--primary" href="#download">
                 <span data-i18n="hero.ctaDownload">立即下載</span>
-                <span class="kbd">macOS / Win</span>
+                <span class="kbd" id="hero-os-kbd">macOS / Win</span>
               </a>
               <a class="btn" href="#promo">
                 <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="currentColor">
@@ -212,7 +212,7 @@
           </div>
 
           <div class="dl-grid">
-            <article class="dl-card dl-card--featured">
+            <article class="dl-card dl-card--featured" data-os-card="mac-arm">
               <div class="dl-card__top">
                 <div class="dl-card__brand">
                   <span class="dl-card__icon" aria-hidden="true">
@@ -227,7 +227,7 @@
                     <span class="dl-card__arch mono">Apple Silicon · M1–M4</span>
                   </div>
                 </div>
-                <span class="dl-badge dl-badge--amber" data-i18n="dl.recommended">推薦</span>
+                <span class="dl-badge dl-badge--amber" data-default-badge="Apple Silicon" data-i18n="dl.recommended">推薦</span>
               </div>
               <p class="dl-card__desc" data-i18n="dl.macArmDesc">
                 原生 arm64 編譯，支援 macOS 11 以上。開啟後拖入「應用程式」，首次請右鍵點「打開」。
@@ -242,7 +242,7 @@
               </a>
             </article>
 
-            <article class="dl-card">
+            <article class="dl-card" data-os-card="mac-x64">
               <div class="dl-card__top">
                 <div class="dl-card__brand">
                   <span class="dl-card__icon" aria-hidden="true">
@@ -257,7 +257,7 @@
                     <span class="dl-card__arch mono">Intel · x86_64</span>
                   </div>
                 </div>
-                <span class="dl-badge">Intel Mac</span>
+                <span class="dl-badge" data-default-badge="Intel Mac">Intel Mac</span>
               </div>
               <p class="dl-card__desc" data-i18n="dl.macX64Desc">
                 專為 Intel 處理器 Mac 建置，支援 macOS 11 以上。同樣未經商業公證，首次請右鍵點「打開」。
@@ -272,7 +272,7 @@
               </a>
             </article>
 
-            <article class="dl-card">
+            <article class="dl-card" data-os-card="win">
               <div class="dl-card__top">
                 <div class="dl-card__brand">
                   <span class="dl-card__icon" aria-hidden="true">
@@ -285,7 +285,7 @@
                     <span class="dl-card__arch mono">Windows 10 / 11 · x64</span>
                   </div>
                 </div>
-                <span class="dl-badge">winget / choco</span>
+                <span class="dl-badge" data-default-badge="winget / choco">winget / choco</span>
               </div>
               <p class="dl-card__desc" data-i18n="dl.winDesc">
                 提供安裝精靈（setup.exe）與 MSI。若跳出 SmartScreen，點「更多資訊 → 仍要執行」即可。
@@ -559,6 +559,6 @@
       </div>
     </footer>
 
-    <script src="main.js?v=20261206"></script>
+    <script src="main.js?v=20261206b"></script>
   </body>
 </html>

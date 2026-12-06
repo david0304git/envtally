@@ -877,6 +877,72 @@ function initTechMotion() {
   }
 }
 
+function applyDetectedOS(os) {
+  if (!os) return;
+  const cards = document.querySelectorAll("[data-os-card]");
+  cards.forEach((card) => {
+    const isMatch = card.getAttribute("data-os-card") === os;
+    card.classList.toggle("dl-card--featured", isMatch);
+    const btn = card.querySelector(".dl-card__btn");
+    if (btn) btn.classList.toggle("btn--primary", isMatch);
+    const badge = card.querySelector(".dl-badge");
+    if (badge) {
+      badge.classList.toggle("dl-badge--amber", isMatch);
+      if (isMatch) {
+        badge.setAttribute("data-i18n", "dl.recommended");
+        badge.textContent = t("dl.recommended");
+      } else {
+        badge.removeAttribute("data-i18n");
+        badge.textContent = badge.getAttribute("data-default-badge") || "";
+      }
+    }
+  });
+
+  const kbd = document.getElementById("hero-os-kbd");
+  if (kbd) {
+    if (os === "win") kbd.textContent = "Windows .exe";
+    else if (os === "mac-x64") kbd.textContent = "Intel Mac .dmg";
+    else if (os === "mac-arm") kbd.textContent = "Apple Silicon .dmg";
+  }
+
+  const verifyCmd = document.getElementById("verify-cmd");
+  if (verifyCmd) {
+    verifyCmd.textContent =
+      os === "win"
+        ? "Get-FileHash .\\Envtally_*_x64-setup.exe -Algorithm SHA256"
+        : "shasum -a 256 -c SHA256SUMS.txt --ignore-missing";
+  }
+}
+
+function initOSDetect() {
+  const forced = new URLSearchParams(location.search).get("os");
+  if (forced === "win" || forced === "mac-arm" || forced === "mac-x64") {
+    applyDetectedOS(forced);
+    return;
+  }
+
+  const ua = navigator.userAgent || "";
+  const plat = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+
+  if (plat.includes("win") || /Windows/i.test(ua)) {
+    applyDetectedOS("win");
+    return;
+  }
+
+  if (plat.includes("mac") || (/Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua))) {
+    applyDetectedOS("mac-arm");
+    if (navigator.userAgentData?.getHighEntropyValues) {
+      navigator.userAgentData
+        .getHighEntropyValues(["architecture"])
+        .then((info) => {
+          if (info?.architecture === "x86") applyDetectedOS("mac-x64");
+          else if (info?.architecture === "arm") applyDetectedOS("mac-arm");
+        })
+        .catch(() => {});
+    }
+  }
+}
+
 function initAds() {
   const slots = document.querySelectorAll("ins.adsbygoogle");
   slots.forEach(() => {
@@ -891,6 +957,7 @@ function initAds() {
 try {
   document.documentElement.classList.add("js");
   applyLang(currentLang);
+  initOSDetect();
   initReveal();
   initTopbar();
   initCounts();
