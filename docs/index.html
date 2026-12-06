@@ -6,7 +6,7 @@
     <title>Envtally — 電腦上裝了什麼，一次看清</title>
     <meta
       name="description"
-      content="Envtally 掃描 19 個分類的本機環境與套件：Homebrew、winget、Chocolatey、Python、Node.js、Rust、Java、.NET、Ruby、Go、Swift、CLI 到 Agent CLI。唯讀、串流版本比對、一鍵匯出重建清單。支援 macOS（Apple Silicon / Intel）與 Windows。"
+      content="Envtally 並行掃描本機開發環境與套件：Homebrew、winget、Chocolatey、Python、Node.js、Rust、Java、.NET、Ruby、Go、Swift、CLI 到 Agent CLI。唯讀、串流版本比對、一鍵匯出重建清單。支援 macOS（Apple Silicon / Intel）與 Windows。"
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://envtally.org/" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Envtally — 電腦上裝了什麼，一次看清" />
     <meta
       property="og:description"
-      content="唯讀的本機環境與套件盤點台：19 個分類、串流版本比對、批次複製升級指令、一鍵匯出重建清單。"
+      content="唯讀的本機環境與套件盤點台：多生態系並行盤點、串流版本比對、批次複製升級指令、一鍵匯出重建清單。"
     />
     <meta property="og:type" content="website" />
     <script
@@ -45,7 +45,7 @@
           <a href="#download" data-i18n="nav.download">下載</a>
           <a href="#promo" data-i18n="nav.promo">宣傳影片</a>
           <a href="#features" data-i18n="nav.features">功能</a>
-          <a href="#categories" data-i18n="nav.categories">19 分類</a>
+          <a href="#categories" data-i18n="nav.categories">支援偵測</a>
           <a href="#readonly" data-i18n="nav.readonly">唯讀原則</a>
         </nav>
         <div class="topbar__right">
@@ -98,7 +98,7 @@
               <span data-i18n="hero.h1b">一次看清。</span>
             </h1>
             <p class="lead hero-stagger" data-i18n="hero.lead">
-              Envtally 並行掃描 19 個分類的本機環境與套件——從 Homebrew、winget、Python、Node.js、Rust，
+              Envtally 並行掃描本機開發環境與套件——從 Homebrew、winget、Python、Node.js、Rust，
               到你早就忘記裝過的 CLI 與 Agent CLI。支援串流版本比對、一鍵複製批次升級指令與重建匯出。
             </p>
             <div class="hero__actions hero-stagger">
@@ -114,7 +114,7 @@
               </a>
             </div>
             <p class="hero__meta hero-stagger">
-              <span data-i18n="hero.meta1">19 個生態系並行盤點</span>
+              <span data-i18n="hero.meta1">多生態系並行盤點</span>
               <span data-i18n="hero.meta2">免帳號、無遙測</span>
               <span data-i18n="hero.meta3">支援繁中 / 簡中 / English</span>
             </p>
@@ -142,7 +142,7 @@
                 <div class="shot__specs">
                   <span><span data-i18n="demo.os">系統</span> <b>macOS 15.2</b></span>
                   <span><span data-i18n="demo.arch">架構</span> <b>arm64</b></span>
-                  <span><span data-i18n="demo.cats">分類</span> <b>19</b></span>
+                  <span><span data-i18n="demo.cats">已偵測</span> <b>12</b></span>
                 </div>
               </div>
               <div class="shot__ledger">
@@ -347,7 +347,7 @@
         <div class="wrap section-pad">
           <div class="section-head">
             <h2 data-i18n="promo.title">1 分鐘認識 Envtally</h2>
-            <p data-i18n="promo.sub">從 19 分類盤點、串流檢查更新到一鍵匯出重建清單</p>
+            <p data-i18n="promo.sub">從本機環境盤點、串流檢查更新到一鍵匯出重建清單</p>
           </div>
           <div class="promo-stage">
             <div class="promo-stage__bar">
@@ -385,7 +385,7 @@
             <article class="col">
               <h3><span>01</span><span data-i18n="feat.1t">並行盤點</span></h3>
               <p data-i18n="feat.1p">
-                19 個分類並行掃描，沒安裝的自動隱藏。內建本機快取讓 App 秒開，掃描完成自動比對與上次的新增、變更與移除差異。
+                並行掃描本機已安裝的開發環境與套件，沒安裝的自動隱藏。內建本機快取讓 App 秒開，掃描完成自動比對與上次的新增、變更與移除差異。
               </p>
             </article>
             <article class="col">
@@ -414,11 +414,11 @@
         <div class="wrap section-pad">
           <div class="section-head section-head--split">
             <div>
-              <h2 data-i18n="cat.title">19 個分類，依來源歸位</h2>
+              <h2 data-i18n="cat.title">目前支援偵測的環境與工具</h2>
               <p data-i18n="cat.sub">支援 nvm / fnm / mise / pyenv / rbenv / asdf 等現代版本管理器</p>
             </div>
             <div class="seg-filter" role="group" aria-label="Filter category group">
-              <button type="button" class="is-active" data-cat-filter="all" data-i18n="cat.fAll">全部 19</button>
+              <button type="button" class="is-active" data-cat-filter="all" data-i18n="cat.fAll">全部</button>
               <button type="button" data-cat-filter="pkg" data-i18n="cat.fPkg">套件管理</button>
               <button type="button" data-cat-filter="lang" data-i18n="cat.fLang">語言環境</button>
               <button type="button" data-cat-filter="cli" data-i18n="cat.fCli">工具與 CLI</button>
@@ -493,21 +493,6 @@
               <li data-i18n="ro.c4">本機掃描全程離線；僅在按下「檢查更新」時連線公開 HTTPS API</li>
               <li data-i18n="ro.c5">免帳號、無遙測、無背景常駐，採 MIT 授權完全公開原始碼</li>
             </ul>
-          </div>
-        </div>
-      </section>
-
-      <section id="limits">
-        <div class="wrap section-pad">
-          <div class="section-head">
-            <h2 data-i18n="lim.title">已知限制</h2>
-            <p data-i18n="lim.sub">透明列出目前邊界</p>
-          </div>
-          <div class="limits">
-            <p><b data-i18n="lim.1b">未商業簽章／公證</b>：<span data-i18n="lim.1t">macOS 首次開啟需右鍵「打開」，Windows 會跳 SmartScreen。</span></p>
-            <p><b data-i18n="lim.2b">支援平台</b>：<span data-i18n="lim.2t">目前提供 macOS 11+（Apple Silicon / Intel）與 Windows 10+（x64）安裝檔。</span></p>
-            <p><b data-i18n="lim.3b">純唯讀設計</b>：<span data-i18n="lim.3t">介面只提供複製升級／移除指令，不直接代理執行系統變更。</span></p>
-            <p><b data-i18n="lim.4b">Windows 標題列</b>：<span data-i18n="lim.4t">Windows 採用系統原生標題列，工具列位於其下方。</span></p>
           </div>
         </div>
       </section>

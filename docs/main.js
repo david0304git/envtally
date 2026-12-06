@@ -15,16 +15,16 @@ const I18N = {
     "nav.download": "下載",
     "nav.promo": "宣傳影片",
     "nav.features": "功能",
-    "nav.categories": "19 分類",
+    "nav.categories": "支援偵測",
     "nav.readonly": "唯讀原則",
     "hero.eyebrow": "MIT 開源 · 100% 唯讀",
     "hero.h1a": "電腦上裝了什麼，",
     "hero.h1b": "一次看清。",
     "hero.lead":
-      "Envtally 並行掃描 19 個分類的本機環境與套件——從 Homebrew、winget、Python、Node.js、Rust，到你早就忘記裝過的 CLI 與 Agent CLI。支援串流版本比對、一鍵複製批次升級指令與重建匯出。",
+      "Envtally 並行掃描本機開發環境與套件——從 Homebrew、winget、Python、Node.js、Rust，到你早就忘記裝過的 CLI 與 Agent CLI。支援串流版本比對、一鍵複製批次升級指令與重建匯出。",
     "hero.ctaDownload": "立即下載",
     "hero.ctaVideo": "觀看 1 分鐘影片",
-    "hero.meta1": "19 個生態系並行盤點",
+    "hero.meta1": "多生態系並行盤點",
     "hero.meta2": "免帳號、無遙測",
     "hero.meta3": "支援繁中 / 簡中 / English",
     "demo.export": "匯出清單",
@@ -33,7 +33,7 @@ const I18N = {
     "demo.checking": "檢查中…",
     "demo.os": "系統",
     "demo.arch": "架構",
-    "demo.cats": "分類",
+    "demo.cats": "已偵測",
     "demo.items": "已盤點",
     "demo.outdated": "需更新",
     "demo.colName": "名稱",
@@ -69,13 +69,13 @@ const I18N = {
     "verify.copied": "已複製",
     "verify.manual": "請手動複製",
     "promo.title": "1 分鐘認識 Envtally",
-    "promo.sub": "從 19 分類盤點、串流檢查更新到一鍵匯出重建清單",
+    "promo.sub": "從本機環境盤點、串流檢查更新到一鍵匯出重建清單",
     "promo.bar": "Envtally Promo · 60 秒導覽",
     "feat.title": "四個核心工作流",
     "feat.sub": "盤點、比對、批次升級、匯出重建——每一步都清楚透明",
     "feat.1t": "並行盤點",
     "feat.1p":
-      "19 個分類並行掃描，沒安裝的自動隱藏。內建本機快取讓 App 秒開，掃描完成自動比對與上次的新增、變更與移除差異。",
+      "並行掃描本機已安裝的開發環境與套件，沒安裝的自動隱藏。內建本機快取讓 App 秒開，掃描完成自動比對與上次的新增、變更與移除差異。",
     "feat.2t": "串流比對",
     "feat.2p":
       "支援全量或「只檢查此分類」，每完成一個上游來源（Homebrew、PyPI、npm、Chocolatey、rustup、Adoptium、.NET EOL）就即時亮燈。",
@@ -85,9 +85,9 @@ const I18N = {
     "feat.4t": "重建匯出",
     "feat.4p":
       "一鍵產出完整換機包：Brewfile、choco-packages.config、requirements-*.txt、npm/bun/cargo/gems.sh、global.json 與 REBUILD.md。",
-    "cat.title": "19 個分類，依來源歸位",
+    "cat.title": "目前支援偵測的環境與工具",
     "cat.sub": "支援 nvm / fnm / mise / pyenv / rbenv / asdf 等現代版本管理器",
-    "cat.fAll": "全部 19",
+    "cat.fAll": "全部",
     "cat.fPkg": "套件管理",
     "cat.fLang": "語言環境",
     "cat.fCli": "工具與 CLI",
@@ -107,16 +107,6 @@ const I18N = {
     "ro.c3": "唯一寫入磁碟的動作是使用者手動觸發「匯出清單」",
     "ro.c4": "本機掃描全程離線；僅在按下「檢查更新」時連線公開 HTTPS API",
     "ro.c5": "免帳號、無遙測、無背景常駐，採 MIT 授權完全公開原始碼",
-    "lim.title": "已知限制",
-    "lim.sub": "透明列出目前邊界",
-    "lim.1b": "未商業簽章／公證",
-    "lim.1t": "macOS 首次開啟需右鍵「打開」，Windows 會跳 SmartScreen。",
-    "lim.2b": "支援平台",
-    "lim.2t": "目前提供 macOS 11+（Apple Silicon / Intel）與 Windows 10+（x64）安裝檔。",
-    "lim.3b": "純唯讀設計",
-    "lim.3t": "介面只提供複製升級／移除指令，不直接代理執行系統變更。",
-    "lim.4b": "Windows 標題列",
-    "lim.4t": "Windows 採用系統原生標題列，工具列位於其下方。",
     "sponsor.eyebrow": "支持開源開發",
     "sponsor.title": "覺得 Envtally 好用嗎？",
     "sponsor.desc":
@@ -135,16 +125,16 @@ const I18N = {
     "nav.download": "下载",
     "nav.promo": "宣传视频",
     "nav.features": "功能",
-    "nav.categories": "19 分类",
+    "nav.categories": "支持检测",
     "nav.readonly": "只读原则",
     "hero.eyebrow": "MIT 开源 · 100% 只读",
     "hero.h1a": "电脑上装了什么，",
     "hero.h1b": "一次看清。",
     "hero.lead":
-      "Envtally 并行扫描 19 个分类的本机环境与软件包——从 Homebrew、winget、Python、Node.js、Rust，到你早就忘记装过的 CLI 与 Agent CLI。支持流式版本比对、一键复制批量升级命令与重建导出。",
+      "Envtally 并行扫描本机开发环境与软件包——从 Homebrew、winget、Python、Node.js、Rust，到你早就忘记装过的 CLI 与 Agent CLI。支持流式版本比对、一键复制批量升级命令与重建导出。",
     "hero.ctaDownload": "立即下载",
     "hero.ctaVideo": "观看 1 分钟视频",
-    "hero.meta1": "19 个生态并行盘点",
+    "hero.meta1": "多生态并行盘点",
     "hero.meta2": "免账号、无遥测",
     "hero.meta3": "支持繁中 / 简中 / English",
     "demo.export": "导出清单",
@@ -153,7 +143,7 @@ const I18N = {
     "demo.checking": "检查中…",
     "demo.os": "系统",
     "demo.arch": "架构",
-    "demo.cats": "分类",
+    "demo.cats": "已检测",
     "demo.items": "已盘点",
     "demo.outdated": "需更新",
     "demo.colName": "名称",
@@ -189,13 +179,13 @@ const I18N = {
     "verify.copied": "已复制",
     "verify.manual": "请手动复制",
     "promo.title": "1 分钟认识 Envtally",
-    "promo.sub": "从 19 分类盘点、流式检查更新到一键导出重建清单",
+    "promo.sub": "从本机环境盘点、流式检查更新到一键导出重建清单",
     "promo.bar": "Envtally Promo · 60 秒导览",
     "feat.title": "四个核心工作流",
     "feat.sub": "盘点、比对、批量升级、导出重建——每一步都清晰透明",
     "feat.1t": "并行盘点",
     "feat.1p":
-      "19 个分类并行扫描，未安装的自动隐藏。内置本地缓存让 App 秒开，扫描完成自动对比与上次的新增、变更与移除差异。",
+      "并行扫描本机已安装的开发环境与软件包，未安装的自动隐藏。内置本地缓存让 App 秒开，扫描完成自动对比与上次的新增、变更与移除差异。",
     "feat.2t": "流式比对",
     "feat.2p":
       "支持全量或「仅检查此分类」，每完成一个上游来源（Homebrew、PyPI、npm、Chocolatey、rustup、Adoptium、.NET EOL）即刻更新。",
@@ -205,9 +195,9 @@ const I18N = {
     "feat.4t": "重建导出",
     "feat.4p":
       "一键生成完整换机包：Brewfile、choco-packages.config、requirements-*.txt、npm/bun/cargo/gems.sh、global.json 与 REBUILD.md。",
-    "cat.title": "19 个分类，按来源归位",
+    "cat.title": "目前支持检测的环境与工具",
     "cat.sub": "支持 nvm / fnm / mise / pyenv / rbenv / asdf 等现代版本管理器",
-    "cat.fAll": "全部 19",
+    "cat.fAll": "全部",
     "cat.fPkg": "包管理器",
     "cat.fLang": "语言环境",
     "cat.fCli": "工具与 CLI",
@@ -227,16 +217,6 @@ const I18N = {
     "ro.c3": "唯一写入磁盘的操作是用户手动点击「导出清单」",
     "ro.c4": "本机扫描全程离线；仅在点击「检查更新」时连接公开 HTTPS API",
     "ro.c5": "免账号、无遥测、无后台常驻，采用 MIT 协议完全开源",
-    "lim.title": "已知限制",
-    "lim.sub": "透明列出当前边界",
-    "lim.1b": "未商业签名／公证",
-    "lim.1t": "macOS 首次打开需右键「打开」，Windows 会弹出 SmartScreen。",
-    "lim.2b": "支持平台",
-    "lim.2t": "目前提供 macOS 11+（Apple Silicon / Intel）与 Windows 10+（x64）安装包。",
-    "lim.3b": "纯只读设计",
-    "lim.3t": "界面仅提供复制升级／卸载命令，不直接代为执行系统更改。",
-    "lim.4b": "Windows 标题栏",
-    "lim.4t": "Windows 采用系统原生标题栏，工具栏位于其下方。",
     "sponsor.eyebrow": "支持开源开发",
     "sponsor.title": "觉得 Envtally 好用吗？",
     "sponsor.desc":
@@ -255,16 +235,16 @@ const I18N = {
     "nav.download": "Download",
     "nav.promo": "Video",
     "nav.features": "Features",
-    "nav.categories": "19 Categories",
+    "nav.categories": "Ecosystems",
     "nav.readonly": "Read-Only",
     "hero.eyebrow": "MIT Open Source · 100% Read-Only",
     "hero.h1a": "Everything installed,",
     "hero.h1b": "at a glance.",
     "hero.lead":
-      "Envtally scans 19 local ecosystems in parallel — from Homebrew, winget, Python, Node.js, and Rust to forgotten CLI tools and Agent CLIs. Stream live update checks, copy merged upgrade commands, and export rebuild bundles.",
+      "Envtally scans your local dev environments and packages in parallel — from Homebrew, winget, Python, Node.js, and Rust to forgotten CLI tools and Agent CLIs. Stream live update checks, copy merged upgrade commands, and export rebuild bundles.",
     "hero.ctaDownload": "Download now",
     "hero.ctaVideo": "Watch 1-min video",
-    "hero.meta1": "19 ecosystems in parallel",
+    "hero.meta1": "Parallel ecosystem scan",
     "hero.meta2": "No account, no telemetry",
     "hero.meta3": "EN / 繁中 / 简中",
     "demo.export": "Export",
@@ -273,7 +253,7 @@ const I18N = {
     "demo.checking": "Checking…",
     "demo.os": "OS",
     "demo.arch": "Arch",
-    "demo.cats": "Categories",
+    "demo.cats": "Detected",
     "demo.items": "Items",
     "demo.outdated": "Outdated",
     "demo.colName": "Name",
@@ -309,13 +289,13 @@ const I18N = {
     "verify.copied": "Copied",
     "verify.manual": "Copy manually",
     "promo.title": "Envtally in 60 Seconds",
-    "promo.sub": "19-category inventory, streaming update checks, and one-click rebuild exports",
+    "promo.sub": "Local environment inventory, streaming update checks, and one-click rebuild exports",
     "promo.bar": "Envtally Promo · 60s Tour",
     "feat.title": "Four Core Workflows",
     "feat.sub": "Inventory, compare, batch upgrade, and export — transparent at every step",
     "feat.1t": "Parallel Inventory",
     "feat.1p":
-      "Scans 19 ecosystems in parallel and hides absent ones. Local cache opens instantly and diffs added, changed, and removed items.",
+      "Scans installed ecosystems in parallel and hides absent ones. Local cache opens instantly and diffs added, changed, and removed items.",
     "feat.2t": "Streaming Checks",
     "feat.2p":
       "Check all or a single category. Results light up live as Homebrew, PyPI, npm, Chocolatey, rustup, Adoptium, and .NET EOL respond.",
@@ -325,9 +305,9 @@ const I18N = {
     "feat.4t": "Rebuild Export",
     "feat.4p":
       "Generate a complete migration bundle: Brewfile, choco-packages.config, requirements-*.txt, npm/bun/cargo/gems.sh, global.json & REBUILD.md.",
-    "cat.title": "19 Categories, Organized by Source",
+    "cat.title": "Supported Environments & Tools",
     "cat.sub": "Detects nvm, fnm, mise, pyenv, rbenv, and asdf automatically",
-    "cat.fAll": "All 19",
+    "cat.fAll": "All",
     "cat.fPkg": "Managers",
     "cat.fLang": "Languages",
     "cat.fCli": "Tools & CLI",
@@ -347,16 +327,6 @@ const I18N = {
     "ro.c3": "Only writes to disk when you explicitly click Export",
     "ro.c4": "Local scanning is 100% offline; HTTPS calls happen only when you click Check updates",
     "ro.c5": "No account, no telemetry, no background daemon — MIT licensed",
-    "lim.title": "Known Limitations",
-    "lim.sub": "Clear boundaries upfront",
-    "lim.1b": "Unsigned / unnotarized",
-    "lim.1t": "Right-click → Open on macOS first launch; SmartScreen prompt on Windows.",
-    "lim.2b": "Supported platforms",
-    "lim.2t": "Prebuilt installers for macOS 11+ (Apple Silicon / Intel) and Windows 10+ (x64).",
-    "lim.3b": "Strictly read-only",
-    "lim.3t": "Commands are provided for copying and never executed automatically.",
-    "lim.4b": "Windows title bar",
-    "lim.4t": "Uses the native Windows title bar with the action bar directly below it.",
     "sponsor.eyebrow": "Support open source",
     "sponsor.title": "Find Envtally useful?",
     "sponsor.desc":
@@ -771,7 +741,6 @@ const REVEAL_GROUPS = [
   [".section-pad > .plate-panel", 60],
   [".readonly", 50],
   [".checks li", 50],
-  [".limits p", 45],
   [".sponsor-card", 60],
   ["footer .footer__inner", 60],
 ];
@@ -862,6 +831,52 @@ function initTopbar() {
   addEventListener("scroll", sync, { passive: true });
 }
 
+function initTechMotion() {
+  if (reducedMotion()) return;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  if (!finePointer) return;
+
+  // 卡片與 Hero 區域跟隨游標光暈
+  const glowTargets = document.querySelectorAll(
+    ".hero-band, .dl-card, .plate-panel, .verify-box, .sponsor-card, .promo-stage",
+  );
+  glowTargets.forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  });
+
+  // 互動示範視窗微幅 3D 科技透視傾斜
+  const shot = document.querySelector(".shot");
+  if (shot) {
+    shot.addEventListener("pointermove", (e) => {
+      const rect = shot.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      shot.style.setProperty("--rx", `${(-ny * 3.2).toFixed(2)}deg`);
+      shot.style.setProperty("--ry", `${(nx * 4.2).toFixed(2)}deg`);
+    });
+    shot.addEventListener("pointerleave", () => {
+      shot.style.setProperty("--rx", "0deg");
+      shot.style.setProperty("--ry", "0deg");
+    });
+
+    // 初次載入觸發一次科技掃描光束
+    shot.classList.add("is-scanning");
+    setTimeout(() => shot.classList.remove("is-scanning"), 1600);
+
+    // 點擊「檢查更新」時再次觸發掃描光束
+    document.getElementById("demo-check")?.addEventListener("click", () => {
+      shot.classList.remove("is-scanning");
+      void shot.offsetWidth;
+      shot.classList.add("is-scanning");
+      setTimeout(() => shot.classList.remove("is-scanning"), 1600);
+    });
+  }
+}
+
 function initAds() {
   const slots = document.querySelectorAll("ins.adsbygoogle");
   slots.forEach(() => {
@@ -882,6 +897,7 @@ try {
   initDemo();
   initCategoryFilter();
   initCopyVerify();
+  initTechMotion();
   initAds();
 } catch {
   document.documentElement.classList.remove("js");

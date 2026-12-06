@@ -192,22 +192,39 @@ a:hover { color: var(--ink); }
 }
 
 .lang-select {
+  appearance: none;
+  -webkit-appearance: none;
   height: 32px;
-  padding: 0 8px;
+  padding: 0 30px 0 11px;
   border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--sheet);
+  background-color: var(--sheet);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2359626a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
   color: var(--ink-soft);
   font: inherit;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms var(--ease);
+}
+
+[data-theme="dark"] .lang-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23a6b0ba' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .lang-select:hover {
   border-color: var(--faint);
   color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.lang-select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 /* ── 按鈕 ─────────────────────────────────────────────── */
@@ -1515,4 +1532,230 @@ html.theme-fade *::after {
 
 .ad-band:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
   display: none;
+}
+
+/* ── 科技感動態與游標光暈 ───────────────────────────────── */
+
+.scroll-progress {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--amber) 65%, transparent);
+}
+
+.hero-band {
+  overflow: hidden;
+  animation: grid-drift 28s linear infinite;
+}
+
+.hero-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 28%),
+    color-mix(in srgb, var(--amber) 11%, transparent),
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 300ms ease;
+}
+
+@keyframes grid-drift {
+  0% { background-position: 0 0; }
+  100% { background-position: 44px 44px; }
+}
+
+.eyebrow__dot {
+  position: relative;
+}
+
+.eyebrow__dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--green);
+  opacity: 0;
+  animation: pulse-ring 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* 互動視窗 3D 透視傾斜與掃描光束 */
+.shot {
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 240ms ease, border-color 240ms ease;
+  will-change: transform;
+}
+
+.shot:hover {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--rule));
+}
+
+.shot::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18%;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--amber) 14%, transparent) 55%,
+    color-mix(in srgb, var(--amber) 55%, transparent) 96%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.shot.is-scanning::after {
+  animation: scan-beam 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scan-beam {
+  0% {
+    top: -18%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+/* 卡片游標追蹤聚光效果 */
+.dl-card,
+.plate-panel,
+.verify-box,
+.sponsor-card,
+.promo-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.dl-card::before,
+.plate-panel::before,
+.verify-box::before,
+.sponsor-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, -200px) var(--my, -200px),
+    color-mix(in srgb, var(--amber) 10%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dl-card:hover::before,
+.plate-panel:hover::before,
+.verify-box:hover::before,
+.sponsor-card:hover::before {
+  opacity: 1;
+}
+
+.dl-card > *,
+.plate-panel > *,
+.verify-box > *,
+.sponsor-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 四欄核心工作流科技掃描線 */
+.cols--4 .col {
+  position: relative;
+  transition: transform 220ms var(--ease);
+}
+
+.cols--4 .col::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--amber), color-mix(in srgb, var(--green) 70%, var(--amber)));
+  transition: width 320ms var(--ease);
+}
+
+.cols--4 .col:hover::before {
+  width: 100%;
+}
+
+.cols--4 .col:hover {
+  transform: translateY(-2px);
+}
+
+/* 生態系 Chip 與 AI 標籤微光 */
+.chip {
+  transition: transform 180ms var(--ease), border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--amber) 55%, var(--rule));
+  box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--amber) 50%, transparent);
+}
+
+.tag-ai {
+  position: relative;
+  overflow: hidden;
+}
+
+.tag-ai::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  animation: ai-shimmer 4.2s ease-in-out infinite;
+}
+
+@keyframes ai-shimmer {
+  0%, 72% { transform: translateX(-140%); }
+  100% { transform: translateX(140%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-band,
+  .eyebrow__dot::after,
+  .shot::after,
+  .tag-ai::after {
+    animation: none !important;
+  }
+  .shot {
+    transform: none !important;
+  }
 }
