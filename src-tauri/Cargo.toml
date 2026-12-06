@@ -1,6 +1,6 @@
 [package]
 name = "envtally"
-version = "0.4.2"
+version = "0.4.3"
 description = "本機環境與套件盤點台"
 license = "MIT"
 edition = "2021"

@@ -35,8 +35,8 @@ export async function checkForAppUpdate(): Promise<ResolvedAppUpdate> {
     // updater 回傳 null 代表已是最新；順便補當前版號
     const fallback = await checkAppUpdate().catch(() => null);
     return {
-      current: fallback?.current ?? "0.4.2",
-      latest: fallback?.current ?? "0.4.2",
+      current: fallback?.current ?? "0.4.3",
+      latest: fallback?.current ?? "0.4.3",
       hasUpdate: false,
       releaseUrl: fallback?.releaseUrl ?? RELEASES_FALLBACK_URL,
       nativeUpdate: null,
